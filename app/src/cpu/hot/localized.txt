@@ -1,0 +1,3 @@
+# gears-nx: the localized native copies (tools/localize_native.py --list; banjo-nx's method, docs/enhancements.md
+# "Localized copies"). A line is "<address> [options] <what>". Katamari's list was removed (its addresses are
+# another game's): empty until this game's first PC / Ryujinx profile (docs/optimising-functions.md).

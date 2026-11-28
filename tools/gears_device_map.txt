@@ -1,0 +1,102 @@
+# gears-nx (2026-11-19): every Direct3D device offset Renut uses (Katamari's layout, XDK 2.0.5632) and where that field
+# is in Gears of War's device (XDK 2.0.3529, title update 5). One line per field (out/renut_device_offsets.txt lists
+# Renut's uses): `<Katamari offset> <Gears offset or -> <state> <evidence>`.
+#   confirmed - read in Gears' own code (the function and instruction named);
+#   zone      - inside a zone measured by many pairs (the fetch constants and the register packets: 53 state setters,
+#               InitializeApiState, the shader constants' writers), not checked field by field;
+#   todo      - not placed yet (the generator refuses to emit a layout while one is used).
+# The tool that measured the zones: tools/gears_device_offsets.py. docs/gears-notes.md, "The device layout".
+
+0x0000 0x0000 confirmed m_Pending[0..4] 0x00-0x27; VS / PS constant groups in words 0 / 1: the four shader-constant writers (0x8223F698, 0x8223FBBC, 0x822400A4, 0x822404AC) set the constants at 0x700 / 0x1700 and std +0 / +8 next to them
+0x0028 -      confirmed m_Predicated_PendingMask2 is not in XDK 2.0.3529: the ring and the tables are 8 lower
+0x0030 0x0028 confirmed m_pRing: 62 sites `lwz +0x28; lwz +0x30; cmplw` then kick off (sub_82234398 writes PM4 through it)
+0x0034 0x002C confirmed m_pRingLimit (between the ring and the guarantee; 15 `+0x28 / +0x2C` compares)
+0x0038 0x0030 confirmed m_pRingGuarantee (the compare above)
+0x003C 0x0034 zone      m_ReferenceCount (the word left between the guarantee and the tables)
+0x0040 0x0038 confirmed m_SetRenderStateCall[97] (101 at Katamari): D3D_InitializeApiState sub_8224C700 stores record i's setter at (i + 14) * 4 and calls through 56(r9)
+0x01D4 0x01BC confirmed m_SetSamplerStateCall[20]: (j + 111) * 4, called through 444(r9)
+0x0224 0x020C confirmed m_GetRenderStateCall[97]: (i + 131) * 4
+0x03B8 0x0390 confirmed m_GetSamplerStateCall[20]: (j + 228) * 4
+0x0480 0x0400 confirmed m_Constants (TextureFetch[26] first): InitializeApiState `addi r27,r31,1024`; AddressU sub_8223CEA0 `mulli r11,r4,24; add; lwz r9,1024(r11)`
+0x0780 0x0700 confirmed m_Constants.VertexShaderF (see 0x0000)
+0x1780 0x1700 confirmed m_Constants.PixelShaderF
+0x2820 0x27A0 zone      m_ClipPlanes (m_Constants is 0x23A0 bytes in both: 0x400 + 0x23A0)
+0x2880 0x2800 zone      the register packets 0x2880-0x2A5F: -0x80 (DepthControl 0x2934 -> 0x28B4, ModeControl 0x2948 -> 0x28C8, ColorControl 0x293C -> 0x28BC, HiControl 0x2940 -> 0x28C0, ClipControl 0x2944 -> 0x28C4, BlendControl0-3 -> 0x28B8 / 0x28D8 / 0x28DC / 0x28E0, ColorMask 0x28DC -> 0x285C, stencil bytes 0x28FD-0x2903 -> 0x287D-0x2883, AlphaRef 0x2904 -> 0x2884, points 0x2964-0x296A -> 0x28E4-0x28EA, tessellation 0x2978-0x2980 -> 0x28F8-0x2900, 0x29C0-0x29D0 -> 0x2940-0x2950, MultiSampleMask 0x2A00 -> 0x2980, 0x2A50-0x2A5C -> 0x29D0-0x29DC); every packet offset of the list below 0x2A60 maps by -0x80
+0x2A90 0x2A10 confirmed FenceCompletion (pointer): sub_822340A0 `lwz r10,0x2A10; lwz r11,0x2A1C; ... lwz r10,0(r10)`, the fence distances compared
+0x2A9C 0x2A1C confirmed FenceTag (the same)
+0x2AA4 ?      todo      ScreenExtentQueryMode
+0x2AA8 ?      todo      GprAllocation
+0x2AB0 ?      todo      SwapFenceTag
+0x2AB4 0x2A30 confirmed TilePredication (4 stores, SetPredication's argument)
+0x2AB8 0x2A34 confirmed RunPredication
+0x2ABC 0x2A38 confirmed Flags (bytes 0x2A38-0x2A3B): sub_82233FA0 tests 0x2A38 & 0x80 (no GPU), 40-50 byte accesses each; BUT the swap-pending bit: Gears' Swap clears 0x10 of 0x2A3A (Flags2), Renut clears kSwapFlagPending in 0x2ABD (Flags1): the bit meanings per byte are to be checked (todo)
+0x2E24 ?      todo      VertexDeclaration (-0x108 would be 0x2D1C)
+0x2E44 0x2D3C confirmed the API state copies 0x2E44-0x2F00: -0x108 (ZEnable 0x2E5C -> 0x2D54, StencilEnable 0x2E60 -> 0x2D58, PointSpriteEnable 0x2E64 -> 0x2D5C, PointSize 0x2E6C -> 0x2D64, ColorWriteEnable 0x2E4C-0x2E58 -> 0x2D44-0x2D50, ScissorTestEnable 0x2E48 -> 0x2D40, BlendFlags 0x2E44 -> 0x2D3C, HighPrecisionBlend 0x2EF4-0x2F00 -> 0x2DEC-0x2DF8): the state setters
+0x308C 0x2F84 zone      IndexBuffer (2 loads, 1 store at 0x2F84)
+0x3090 0x2F88 confirmed RenderTargets[4]: Resolve sub_82247B48 `addi r11,r11,3042; rlwinm; lwzx` (+12168 + 4i); InitializeApiState reads 12168-12180
+0x30A0 0x2F98 confirmed DepthStencil: Resolve (flags & 7 == 4), the ZEnable setter `lwz r11,12184(r3)`, BeginTiling
+0x30E8 0x2FE0 zone      StreamStrides (byte accesses with an addi base at 0x2FE0)
+0x3160 0x3058 zone      Viewport (an addi base and four words 0x3058-0x3064)
+0x318C 0x3080 zone      PixelShader (-0x10C: past the word Katamari has at 0x3178; see ScissorRect)
+0x3190 0x3084 zone      VertexShader (-0x10C)
+0x319C 0x3090 confirmed Predication: BeginTiling sub_82248B18 `li r9,-1; stw r9,12432(r31)` (Renut's BeginTiling sets Predication ~0)
+0x31A0 0x3094 confirmed RunPredicationState: BeginTiling `stw r25(0),12436`
+0x31A4 0x3098 confirmed PredicationSet: BeginTiling `stw r25(0),12440`
+0x31B0 0x30A4 confirmed TilingSurfaces[5]: BeginTiling sub_82248B18 stores the first target (RT0, or DS without one) at 12452; the five words 0x30A4-0x30B4 read 13 times each (-0x10C here, not -0x108: Katamari has one word more before)
+0x3390 0x3280 confirmed ClearZ: BeginTiling `stfs f31,12928(r31)` (the only float store of D3D in 0x3100-0x3500)
+0x3394 0x3284 confirmed ClearStencil: BeginTiling `stw r25,12932(r31)`
+0x34B4 0x3354 confirmed CommandBuffer (being recorded): AllocateInlineData sub_822334D0 `lwz r30,13140(r31); cmplwi; bne` takes its space from the recorded buffer when set (-0x160). CORRECTION: 0x3290, which sub_82233FA0 checks before a kick-off, is InKickOff (Katamari 0x33A0, -0x110 like ClearZ), not CommandBuffer
+0x3504 0x33A4 confirmed PresentInterval: setter 94 sub_8223C740 `stw ...,13220`; InitializeApiState reads 13220
+0x2E24 0x2D10 confirmed VertexDeclaration: SetVertexDeclaration sub_82235418 `stw r4,11536(r3)` + a +0x10 pending bit (8 instructions, as Katamari's 5-instruction one): -0x114, not the -0x108 of the state copies
+0x2E30 0x2D20 confirmed StreamDeclStrides u8[16]: SetStreamSource sub_8223D440 compares the new stride with lbz 0x2D20 (byte loads at 0x2D20, std of the 16 bytes at 0x2D20 / 0x2D28)
+0x2E28 0x2D18 confirmed the 8-byte word XenonGpu_Initialize writes (std 0x00000000FFFFFFFF at 0x2D18 in sub_8224D330; Renut's XenonGpuInitialize SetQ 0x2E28)
+0x2AA0 0x2A20 confirmed CommandBufferTagMask (-0x80 like the fences): read by Resolve and five more D3D functions
+0x2AA4 0x2A24 zone      ScreenExtentQueryMode: read-modified-written by sub_8223AA78 (Swap calls it), sub_82243040, sub_8224D330
+0x2AA8 0x2A28 confirmed GprAllocation: SetShaderGPRAllocation sub_82235518 (r5 / r6 counts combined with rlwimi, 0x40000400 when zero) `stw r31,10792(r30)`, then its PM4 packet
+0x2AB0 0x2A2C confirmed SwapFenceTag: sub_82250298 (Swap's path) `lwz r29,10780(r31)` (FenceTag) then `stw r29,10796(r31)`: -0x84 from here (Katamari has one more word at 0x2AAC)
+0x3088 0x2F80 zone      (the word before IndexBuffer; -0x108, one store at 0x2F80)
+0x3160 0x3058 confirmed Viewport X Y W H: SetScissorRect sub_8223D150 reads 12376-12388 (0x3058-0x3064) to clip the rect
+0x3170 0x3068 zone      Viewport MinZ (the viewport's fifth word)
+0x3174 0x306C zone      Viewport MaxZ
+0x317C 0x3070 confirmed ScissorRect[4]: SetScissorRect stores 12400-12412 (0x3070-0x307C) and the window scissor packet 0x2844 / 0x2848 (Katamari 0x28C4 / 0x28C8, -0x80): -0x10C from here (Katamari has a word at 0x3178)
+0x3198 0x308C zone      (the word before Predication, -0x10C)
+0x31A8 0x309C confirmed BeginTiling's `li r5,2; stw r5,12444` (Renut: SetW(0x31A8, 2))
+0x31AC 0x30A0 confirmed BeginTiling's first target (RT0, or DS without one): `lwz r10,12168; ... lwz r10,12184; stw r10,12448`
+0x31C4 0x30B8 confirmed TileCount: BeginTiling `stw r5,12472`; 14 loads
+0x31C8 0x30BC zone      TileRects[n] 16 B (an addi base at 0x30BC)
+0x32B8 0x31AC zone      TileOrigins[n] 8 B (addi bases at 0x31AC)
+0x336C 0x3260 confirmed BeginTiling stores four words 12896-12908 (0x3260-0x326C): Katamari 0x336C / 0x3370 / TilingExtent 0x3374 / +4
+0x3370 0x3264 confirmed (as above)
+0x3374 0x3268 confirmed TilingExtent x (and +4 y at 0x326C): replaces the -0x108 guess (0x326C) of the zone table
+0x337C -      confirmed BeginTiling's Flags word (XDK 2.0.5632 keeps it at 0x337C): XDK 2.0.3529's BeginTiling stores none there (the clear colour follows the extent directly)
+0x3380 0x3270 confirmed the clear colour, 16 B: BeginTiling `std r25,12912; std r25,12920` (zeroed); -0x110 from here
+0x39D0 0x345C zone      AutoDepthStencil (next to the two buffers below; read / written by sub_82241C70, sub_8224C968, sub_8224CB28)
+0x39D4 0x3460 confirmed AutoFrontBuffer: Present sub_82251580 passes 13408 as Resolve's pDestTexture (r6) and as Swap's first argument (r4), as Renut's Present does
+0x39D8 0x3464 confirmed AutoBackBuffer: Present passes 13412 (r5) to sub_8223D688 = SetRenderTarget(device, 0, surface) first
+0x5404 0x4DF4 confirmed the "no completion write" word: Gears' fence insert sub_82233C60 writes completion[0..1] only when 19956 == 0 and Flags1 & 0x02 (immediate fences), as Renut's SetFence checks 0x5404 before writing them
+0x3A30 0x34BC confirmed the ring allocator word Renut's SetFence ORs into completion[1]: Gears' fence insert sub_82233C60 loads 13500 first (and keeps it at 0x329C); the allocator block 0x3A28-0x3A38 is -0x574 (0x34B4-0x34C4, the ring functions' most used words)
+0x56F8 -      confirmed BehaviorFlags2: Renut uses it only for render state 100 (Buffer2Frames, not in XDK 2.0.3529) and its own device creation; Gears' HighPrecisionBlend setter sub_8223C148 reads no behaviour flags
+0x3A84 0x3510 confirmed the gamma ramp (3 x 256 words, to 0x3B10): Swap sub_82250E80 passes device +0x3510 to its gamma upload sub_82250AE8 (PWL when the front format at 0x33B0 is 0x28280136); the display mode change sub_8224CC20 writes the corrected ramp there
+0x412C ?      todo      gamma pending bits (StoreGamma)
+0x56E4 ?      todo      gamma (StoreGamma)
+0x56E8 ?      todo      gamma (StoreGamma)
+0x33A0 0x3290 confirmed InKickOff: sub_82233FA0 (the kick-off) `lwz r11,12944; cmplwi; bne` returns early while set (Katamari's KickOffSegment note: InKickOff +13216)
+0x3474 0x3314 confirmed VerticesRingEnd: DrawVerticesUP sub_8223FAD0 reserves with sub_8223F618 (BeginVertices), copies the vertices (memcpy), then `lwz r11,13076(r31); stw r11,40(r31)`, as Renut's EndIndexedVertices sets Ring = W(0x3474) (-0x160)
+0x34A8 0x3348 zone      ExportCount (-0x160; XDK 2.0.3529 has no memexport functions either, as 2.0.5632)
+0x34AC 0x334C zone      ExportNanVertexDone
+0x34B0 0x3350 zone      ExportFlags (0x3350: 3 loads, 2 stores)
+0x34D0 0x3370 zone      the display mode words GetDisplayMode returns (-0x160; 0x3370-0x3378 loaded by the video-mode functions)
+0x34D4 0x3374 zone      (display mode)
+0x34D8 0x3378 zone      (display mode)
+0x3510 0x33B0 zone      the front buffer's format word (-0x160; Swap and sub_8224C968 load / store 0x33B0)
+0x3530 0x33D0 confirmed the block Renut's Present hands Swap (device + 0x3530): Gears' Present and Swap form device + 0x33D0 (addi)
+0x3584 0x3424 zone      the scaler parameters (SetScalerParameters' copy; -0x160: Swap and sub_8224C5C8 form device + 0x3424)
+0x3A28 0x34B4 zone      the ring allocator's size word (Renut's creation only)
+0x3A2C 0x34B8 zone      (creation only)
+0x3A38 0x34C4 zone      (creation only)
+0x540C 0x4DFC zone      display width (-0x610 like 0x5404; 0x4DFC-0x4E08 used by the video-mode functions sub_8224BCC8 / C230 / C358 / C968 / CC20)
+0x5410 0x4E00 zone      display height
+0x5414 0x4E04 zone      display width (second copy)
+0x5418 0x4E08 zone      refresh rate
+0x2F93 0x2E8B zone      the byte d3d_native_state.cpp reads with the tiling check (-0x108; 10 byte loads of 0x2E8B in D3D)
+0x2F98 0x2E90 zone      the device's own vertex declaration object 0x2F98-0x2FE0 (Renut writes 0x2F98, 0x2F9C, 0x2FB0, 0x2FB4, 0x2FC8-0x2FE0 at its device creation only; -0x108: an addi base and a store at 0x2E90, a store at 0x2E94)

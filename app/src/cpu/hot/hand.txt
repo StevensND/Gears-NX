@@ -1,0 +1,10 @@
+# gears-nx: guest functions with a HAND-WRITTEN native (app/src/cpu/hot/banjo_hand_natives.h, namespace
+# banjo::hand::n_<id>). tools/localize_native.py puts each in front of the generated copy of its function wherever
+# that copy is used (banjo-nx's docs/enhancements.md, "Hand-written natives").
+#
+#   <address or generated name> [id=<namespace suffix>] [exact=<registers>]
+#
+# exact: registers the original writes back that the native leaves exactly as the original does.
+#
+# Katamari's entries were removed (another game's addresses). A hand-written native is added only from a console
+# profile of this game, past the gate of docs/optimising-functions.md, with its evidence here.
