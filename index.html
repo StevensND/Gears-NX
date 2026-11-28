@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- the page has its own languages (flags): a browser translating it on top mixes two languages -->
+  <meta name="google" content="notranslate">
+  <title>gears-nx Installer</title>
+  <meta name="description" content="Builds the Nintendo Switch package of Gears of War from your own Xbox 360 copy, in your browser.">
+  <link rel="icon" href="./ui/favicon.png?v=3">
+  <link rel="preload" href="./ui/fonts/cgf-locust-resistance.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    @font-face { font-family: "CGF Locust Resistance"; src: url("./ui/fonts/cgf-locust-resistance.ttf") format("truetype"); font-display: swap;
+      /* only what it draws: no accents, ".", "-" or ":", and its "?" is a skull */
+      unicode-range: U+20-21, U+23-2A, U+30-39, U+40-5A, U+5E, U+61-7A; }
+    /* gears-nx-installer: the layout of lm-nx-installer (StevensND), over the game's key art */
+    :root { color-scheme: dark; --bg: #0b0c0e; --panel: rgba(22, 21, 20, .88); --inset: rgba(8, 8, 9, .82); --text: #efeae4;
+      --muted: #b0a79d; --accent: #e0662e; --steel: #c9ccd1; --good: #7cbf6a; --link: #ef8a4f; --link-hover: #ffb27f;
+      --bad: #ef5f4f; --line: rgba(255, 255, 255, .09);
+      --gap: clamp(6px, .8vh, 14px); --pad: clamp(8px, 1.1vh, 18px); --edge: clamp(8px, 1.6vh, 28px);
+      --title: "CGF Locust Resistance", Impact, "Arial Narrow", ui-sans-serif, system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    /* Korean breaks lines between words (at the spaces), never inside one */
+    :lang(ko) { word-break: keep-all; }
+    [hidden] { display: none !important; }
+    html { background: var(--bg); }
+    body { margin: 0; min-height: 100vh; isolation: isolate; color: var(--text); display: flex; flex-direction: column; justify-content: center;
+      /* the text follows the height of the window, so the title, the three steps and the footer fit in it without
+         scrolling, from a laptop to 1080p */
+      font: clamp(13px, 1.385vh, 16px)/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      /* a smoky dusk sky: a dull fire glow low on the horizon, cold grey above */
+      background: radial-gradient(ellipse 80% 45% at 50% 105%, rgba(190, 80, 30, .30), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 15% 0%, rgba(90, 100, 115, .22), transparent 70%),
+        linear-gradient(#121418, #0d0e10 55%, #150f0c), var(--bg);
+      background-attachment: fixed; }
+    /* the key art, fixed behind everything (a layer instead of background-attachment: fixed, which phones ignore), cut
+       up so the steps never cover the people in it: Marcus and Carmine on the left edge, under the burning wing of the
+       sky (a layer of its own that fills the top left corner whatever their size), Dom under the burning tower on the
+       right edge, each as large as the margin beside the steps (main's 1008px) lets it be whole, and the skull in the
+       smoke behind the title. Falling ash and rising embers go over it; it never takes clicks and stays still for
+       people who ask for less motion */
+    .night { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+      background: linear-gradient(180deg, rgba(8, 7, 6, 0) 55%, rgba(8, 7, 6, .55) 100%),
+        url(ui/bg-left.webp) left bottom / min(calc((50vw - 484px) * 1.114), 99vh) auto no-repeat,
+        url(ui/bg-right.webp) right bottom / min(calc((50vw - 484px) * 1.417), 63vh) auto no-repeat,
+        url(ui/bg-sky-left.webp) left top / auto 62vh no-repeat,
+        url(ui/bg-top.webp) center top / auto 46% no-repeat, var(--bg); }
+    .glow { position: absolute; bottom: 0; left: 0; right: 0; height: 40vh;
+      background: radial-gradient(ellipse 30% 60% at 12% 100%, rgba(230, 100, 40, .18), transparent 70%),
+        radial-gradient(ellipse 25% 55% at 88% 100%, rgba(230, 100, 40, .16), transparent 70%);
+      animation: burn 4s ease-in-out infinite alternate; }
+    .particles { position: absolute; inset: 0; }
+    .ash, .ember { position: absolute; top: -10px; border-radius: 50%; will-change: transform; }
+    .ash { background: rgba(200, 195, 190, .55); animation: fall linear infinite; }
+    .ember { top: auto; bottom: -10px; background: #ffb066; box-shadow: 0 0 6px 2px rgba(255, 120, 40, .7); animation: rise linear infinite; }
+    @keyframes fall { from { transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--sway, 30px), 55vh) rotate(180deg); }
+      to { transform: translate(0, 112vh) rotate(360deg); } }
+    @keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; }
+      to { transform: translate(var(--sway, 30px), -70vh); opacity: 0; } }
+    @keyframes burn { from { opacity: .7; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .night * { animation: none !important; } .particles { display: none; } }
+    /* each step is a steel plate: a rivet in each corner and an ember line along its top */
+    section { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      padding: var(--pad) calc(var(--pad) + 4px); box-shadow: 0 12px 32px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04); }
+    section::before { content: ""; position: absolute; inset: 7px; pointer-events: none; border-radius: 6px;
+      background: radial-gradient(circle, #6d6862 0 2px, #2a2724 2.5px, transparent 3.5px) top left / 10px 10px no-repeat,
+        radial-gradient(circle, #6d6862 0 2px, #2a2724 2.5px, transparent 3.5px) top right / 10px 10px no-repeat,
+        radial-gradient(circle, #6d6862 0 2px, #2a2724 2.5px, transparent 3.5px) bottom left / 10px 10px no-repeat,
+        radial-gradient(circle, #6d6862 0 2px, #2a2724 2.5px, transparent 3.5px) bottom right / 10px 10px no-repeat; opacity: .8; }
+    section::after { content: ""; position: absolute; top: -1px; left: 18px; right: 18px; height: 2px; pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(224, 102, 46, .7), transparent); }
+    main { width: 100%; max-width: 1040px; min-height: min(100vh, 1080px); margin: 0 auto; padding: var(--edge) 16px 2px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: var(--gap); }
+    main::after { content: ""; margin-top: calc(var(--gap) * -1); }
+    @media (max-width: 600px) { main { padding-top: 64px; } }
+    /* the title: steel and an ember-hot second word */
+    h1 { font-family: var(--title); font-size: min(7vw, clamp(2rem, 5.4vh, 3.4rem)); font-weight: 400; letter-spacing: .04em; line-height: 1.1;
+      margin: 0 0 6px; text-align: center; text-transform: uppercase; }
+    /* the first word in steel, the letters upright */
+    h1 .word1 { background: linear-gradient(#f2f3f5, #9aa0a8 55%, #d7d9dc); -webkit-background-clip: text; background-clip: text;
+      color: transparent; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .7)); }
+    h1 .word2 { color: var(--accent); text-shadow: 0 0 18px rgba(224, 102, 46, .45), 0 3px 0 rgba(0, 0, 0, .7); }
+    p.lead { color: #ddd6ce; margin: 0 auto; max-width: 940px; text-align: center; text-wrap: balance; }
+    p.lead strong { white-space: nowrap; }
+    @media (min-width: 700px) { p.lead .line { white-space: nowrap; } }
+    h2 { font-size: 1.1em; font-weight: 800; margin: 0 0 calc(var(--pad) * .6); }
+    button, label.button { display: inline-block; background: #3d3936; color: #fff; border: 1px solid #4a4541;
+      border-radius: 8px; padding: .5em 1.05em; font: inherit; font-weight: 700; line-height: 1.3; cursor: pointer;
+      margin: 4px 8px 4px 0; transition: background .12s, border-color .12s; }
+    button:not(:disabled):hover, label.button:hover { background: #4a4541; border-color: #6b635c; }
+    button:focus-visible, label.button:focus-within { outline: none; border-color: var(--link); }
+    button.primary:not(:disabled) { background: #a8441c; border-color: #c95a2a; }
+    button.primary:not(:disabled):hover { background: #bf4f22; border-color: #e06a36; }
+    button:disabled { background: #262422; border-color: #262422; color: #7d766f; cursor: default; }
+    input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .hint { margin: calc(var(--pad) * .5) 0 0; color: var(--muted); }
+    /* the Help button on the title line of step 1 */
+    #step1 h2 { padding-right: 8em; }
+    #step1 .help-link { position: absolute; z-index: 1; top: calc(var(--pad) * .8); right: calc(var(--pad) + 18px); }
+    /* the first row clears the help button by as much as the button clears the top of the step */
+    #step1 .discs { margin-top: calc(var(--pad) * 1.3); }
+    .help-link { display: inline-flex; align-items: center; gap: .4em; padding: .3em .85em; border-radius: 999px;
+      background: #3d3936; border: 1px solid #4a4541; color: #fff; font-weight: 700; text-decoration: none;
+      transition: background .12s, border-color .12s; }
+    .help-link:hover { background: #4a4541; border-color: #6b635c; color: #fff; }
+    .help-link:focus-visible { outline: none; border-color: var(--link); }
+    .help-link svg { width: 1.15em; height: 1.15em; color: var(--accent); }
+    .help-link span { text-transform: uppercase; letter-spacing: .03em; }
+    /* the SHA-256 sentence on a line of its own, the hash after it whole; selectable as one piece, and allowed to break
+       only on a screen too narrow for it */
+    .note .sha { display: block; margin-top: 2px; }
+    code.hash { font-size: .85em; font-weight: 600; user-select: all; white-space: nowrap; }
+    .note code { white-space: nowrap; }
+    @media (max-width: 560px) { code.hash { white-space: normal; word-break: break-all; } }
+    .note { margin: calc(var(--pad) * .6) 0 0; padding: calc(var(--pad) * .45) calc(var(--pad) * .6); background: var(--inset);
+      border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; }
+    /* one row per thing to choose: what it is, what was found, and its buttons */
+    .discs { display: grid; gap: calc(var(--pad) * .65); margin-top: calc(var(--pad) * .4); }
+    .disc { display: flex; align-items: center; gap: 14px; background: var(--inset); border: 1px solid var(--line);
+      border-radius: 9px; padding: calc(var(--pad) * .6) 14px; }
+    .disc.good { border-color: var(--good); }
+    .disc.bad { border-color: var(--bad); }
+    .disc .mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+      background: #2a2724; color: var(--muted); }
+    .disc.good .mark { background: var(--good); color: #0d1a0b; }
+    .disc.bad .mark { background: var(--bad); color: #1a0b0b; }
+    .disc .info { flex: 1 1 auto; min-width: 0; }
+    .disc .name { font-weight: 700; }
+    .disc .state { color: var(--muted); font-size: .92rem; word-break: break-word; }
+    .disc .state code { word-break: normal; }
+    .disc.good .state { color: var(--good); }
+    .disc.bad .state { color: var(--bad); }
+    .disc .actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .disc .actions label.button { margin: 0; padding: .4em .9em; font-size: .95rem; }
+    @media (max-width: 700px) { .disc { flex-wrap: wrap; } .disc .info { flex-basis: calc(100% - 42px); }
+      .disc .actions { flex: 1 1 100%; min-width: 0; justify-content: flex-start; padding-left: 42px; } }
+    @media (max-width: 420px) { .disc .actions { padding-left: 0; } }
+    /* step 2: each sentence with its button beside it (under it on a phone), the buttons lined up */
+    .choices { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px;
+      row-gap: calc(var(--pad) * .6); }
+    .choices button { margin: 0; justify-self: end; white-space: nowrap; }
+    @media (max-width: 700px) { .choices { grid-template-columns: 1fr; justify-items: start; row-gap: calc(var(--pad) * .4); }
+      .choices button { justify-self: start; } .choices button + .flow { margin-top: calc(var(--pad) * .7); } }
+    .flow { margin: 0; font-weight: 700; }
+    .work { margin-top: calc(var(--pad) * .8); }
+    .work .what { font-weight: 700; }
+    .work .bar { height: 12px; margin-top: 6px; background: #262422; border-radius: 6px; overflow: hidden; }
+    .work .fill { height: 100%; width: 0; background: linear-gradient(90deg, #a8441c, var(--accent), #f0a060); transition: width .15s linear; }
+    .work .percent { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+    #log { font: 13px/1.45 ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; max-height: 140px; overflow: auto;
+      margin: 8px 0 0; }
+    #log:empty { display: none; }
+    .error { color: var(--bad); }
+    ol { margin: 0; padding-left: 20px; }
+    ol li + li { margin-top: 6px; }
+    code { background: rgba(0, 0, 0, .45); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; color: #fff;
+      font-weight: 700; word-break: break-all; }
+    a { color: var(--link); font-weight: 700; text-underline-offset: 2px; }
+    a:hover { color: var(--link-hover); }
+    .languages { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 calc(var(--gap) * 1.3); }
+    .languages button, .languages button:not(:disabled):hover { background: none; border: 0; box-shadow: none; }
+    .languages button { padding: 4px; margin: 0; border-radius: 6px; line-height: 0; opacity: .55; cursor: pointer;
+      transition: opacity .15s, transform .15s; }
+    .languages button:not(:disabled):hover { opacity: 1; transform: scale(1.1); }
+    .languages button[aria-pressed="true"] { opacity: 1; }
+    .languages button[aria-pressed="true"] svg { outline: 2px solid #fff; outline-offset: 2px; }
+    .languages button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .languages svg { display: block; width: 30px; height: 20px; border-radius: 3px; box-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+    footer { margin-top: calc(var(--gap) * -.5); }
+    .source { margin: 0 0 2px; text-align: center; font-size: 1.1em; font-weight: 800; font-style: italic; }
+    .source a { text-decoration: none; }
+    .source a:hover, .source a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin: 0; }
+    .links a { display: inline-flex; padding: 4px; border-radius: 8px; line-height: 0; transition: transform .15s; }
+    .links a:hover { transform: scale(1.15); }
+    .links a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+    .links svg { width: 26px; height: 26px; flex: none; fill: #fff; }
+    .signature { margin: 2px 0 0; text-align: center; color: #ddd6ce; font-weight: 700; font-style: italic; }
+    .legal { margin: 6px auto 0; padding: 6px 18px; text-align: center; color: #cdc5bc; font-size: clamp(11px, 1.2vh, 12.5px); line-height: 1.5;
+      /* lines of about the same length, so no word is left alone on the last one */
+      text-wrap: balance; background: rgba(12, 11, 10, .8); border: 1px solid var(--line); border-radius: 10px; }
+    @media (max-width: 600px) { .links { gap: 10px; } }
+    #discord p { margin: 0 0 10px; }
+    #discord .rules-title { margin: 12px 0 4px; font-weight: 700; }
+    #discord .rules { margin: 0 0 10px; padding-left: 22px; }
+    #discord .rules li { margin: 2px 0; }
+    .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0 !important; }
+    .page-actions button { margin: 0; }
+    a.join { display: inline-block; padding: 8px 14px; border-radius: 8px; background: #5865f2; color: #fff; text-decoration: none; }
+    a.join:hover, a.join:focus-visible { background: #4752c4; color: #fff; }
+    .page h2 { color: var(--accent); }
+    .page-text h3 { margin: 14px 0 4px; font-size: 1em; }
+    .page-text h3:first-child { margin-top: 0; }
+    .page-text p { margin: 0 0 8px; }
+    /* a screenshot in a page: centred, as wide as the text up to 640px */
+    .page-shot { display: block; width: 100%; max-width: 640px; height: auto; margin: 10px auto 4px; border-radius: 8px;
+      border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+    .page-text ul, .page-text ol { margin: 0 0 8px; padding-left: 20px; }
+    .page-text li { margin: 3px 0; }
+    .keys { border-collapse: collapse; margin: 4px auto 10px; }
+    .keys th, .keys td { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--line); }
+    .keys th { color: var(--muted); font-weight: 700; }
+    .credits { margin: 0; padding-left: 20px; }
+    .credits li { margin: 4px 0; }
+    @media (prefers-reduced-motion: reduce) { .work .fill { transition: none; } }
+    /* side menu: the three-line button opens a panel from the left with the steps, the links and the legal notice */
+    .menu-button { position: absolute; top: 12px; left: 12px; z-index: 30; width: 44px; height: 44px; padding: 10px; margin: 0;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); cursor: pointer;
+      backdrop-filter: blur(6px); }
+    .menu-button:not(:disabled):hover, .menu-button:focus-visible { background: var(--panel); border-color: var(--link); color: var(--link-hover); }
+    .menu-button svg, .menu-close svg { display: block; width: 100%; height: 100%; }
+    .menu-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .6); opacity: 0;
+      transition: opacity .2s; pointer-events: none; }
+    .menu { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; width: min(300px, 86vw); overflow-y: auto;
+      padding: 14px 16px 24px; background: rgba(16, 15, 14, .97); border-right: 1px solid var(--line);
+      transform: translateX(-102%); transition: transform .22s ease; visibility: hidden; }
+    body.menu-open .menu { transform: none; visibility: visible; }
+    body.menu-open .menu-backdrop { opacity: 1; pointer-events: auto; }
+    .menu-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+      font-weight: 700; font-size: 1.1rem; }
+    .menu-close { width: 36px; height: 36px; padding: 8px; margin: 0; border: 0; border-radius: 8px; background: transparent;
+      color: var(--muted); cursor: pointer; }
+    .menu-close:not(:disabled):hover, .menu-close:focus-visible { color: var(--text); background: var(--line); border: 0; }
+    .menu-group { margin: 16px 0 6px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--link); }
+    .menu a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; }
+    .menu a:hover, .menu a:focus-visible { background: var(--line); color: var(--link-hover); }
+    .menu a.menu-group { padding: 0; border-radius: 0; color: var(--link); }
+    .menu a.menu-group:hover, .menu a.menu-group:focus-visible { background: none; color: var(--link-hover);
+      text-decoration: underline; text-underline-offset: 3px; }
+    .menu a[aria-current="page"] { color: var(--link); background: rgba(224, 102, 46, .14); }
+    .menu a.menu-group[aria-current="page"] { background: none; text-decoration: underline; text-underline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .menu, .menu-backdrop { transition: none; } }
+  </style>
+</head>
+<body>
+<div class="night" aria-hidden="true">
+  <div class="glow"></div>
+  <div class="particles" id="particles"></div>
+</div>
+<button class="menu-button" id="menuButton" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
+<div class="menu-backdrop" id="menuBackdrop"></div>
+<nav class="menu" id="menu" aria-label="Menu">
+  <div class="menu-head"><span data-i18n="menuTitle">Menu</span><button class="menu-close" id="menuClose" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button></div>
+  <a class="menu-group" href="#step1" data-i18n="menuInstaller">Installer</a>
+  <p class="menu-group" data-i18n="menuHelp">Help</p>
+  <a href="#howto" data-i18n="navHowto">How to use the installer</a>
+  <a href="#requirements" data-i18n="navRequirements">Requirements</a>
+  <a href="#controls" data-i18n="navControls">Controls</a>
+  <a href="#faq" data-i18n="navFaq">FAQ</a>
+  <a href="#troubleshooting" data-i18n="navTrouble">Troubleshooting</a>
+  <a href="#report" data-i18n="navReport">Report a bug</a>
+  <p class="menu-group" data-i18n="menuAbout">About</p>
+  <a href="#changelog" data-i18n="navNews">Changelog</a>
+  <a href="#media" data-i18n="navMedia">Screenshots &amp; videos</a>
+  <p class="menu-group" data-i18n="menuLinks">Links</p>
+  <a href="#discord">Discord</a>
+  <a href="#ports" data-i18n="navPorts">My ports</a>
+  <a class="menu-group" href="#disclaimer" data-i18n="menuDisclaimer">Disclaimer</a>
+  <a class="menu-group" href="#credits" data-i18n="menuCredits">Credits</a>
+</nav>
+<main>
+  <header>
+    <nav class="languages" id="languages" aria-label="Language"></nav>
+    <h1 aria-label="gears-nx Installer"><span class="word1" aria-hidden="true">Gears-NX</span>
+      <span class="word2" aria-hidden="true">Installer</span></h1>
+    <p class="lead" data-i18n-html="lead">Builds the <strong>Nintendo Switch</strong> package of <strong>Gears of War</strong>
+      from your own <strong>Xbox 360</strong> copy. <span class="line">Everything runs in <strong>this browser</strong>: nothing is uploaded.</span></p>
+  </header>
+
+  <section id="step1">
+    <h2 data-i18n="step1">1. Choose your game files</h2>
+    <a class="help-link" href="#howto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg><span data-i18n="helpButton">Help</span></a>
+    <div class="discs">
+      <div class="disc" id="game-row">
+        <div class="mark" aria-hidden="true">1</div>
+        <div class="info">
+          <div class="name" data-i18n="gameName">Gears of War · Xbox 360 disc</div>
+          <div class="state"></div>
+        </div>
+        <div class="actions">
+          <label class="button" for="iso" data-i18n="chooseIso">Disc image (.iso)</label>
+          <label class="button" for="folder" data-i18n="chooseFolder">Extracted folder</label>
+        </div>
+        <input id="iso" type="file" accept=".iso">
+        <input id="folder" type="file" webkitdirectory>
+      </div>
+      <div class="disc" id="update-row">
+        <div class="mark" aria-hidden="true">2</div>
+        <div class="info">
+          <div class="name" data-i18n="updateName">Title update 5</div>
+          <div class="state"></div>
+        </div>
+        <div class="actions">
+          <label class="button" for="update" data-i18n="choosePackage">Update package</label>
+          <label class="button" for="update-folder" data-i18n="chooseFolder">Extracted folder</label>
+        </div>
+        <input id="update" type="file">
+        <input id="update-folder" type="file" webkitdirectory>
+      </div>
+    </div>
+    <p class="note" data-i18n-html="ownCopy"></p>
+  </section>
+
+  <section id="step2">
+    <h2 data-i18n="step2">2. Create the package</h2>
+    <div class="choices">
+      <p class="flow" data-i18n="step2First">If you are installing the game for the first time, use:</p>
+      <button id="create" class="primary" disabled data-i18n="create">Create gears-nx.zip</button>
+      <p class="flow" data-i18n="step2Update"></p>
+      <button id="create-update" disabled data-i18n="createUpdate">Create gears-nx-update.zip</button>
+    </div>
+    <p class="hint" data-i18n="step2Needs"></p>
+    <div class="work" id="work" hidden>
+      <div class="what" id="what"></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="percent" id="percent"></div>
+    </div>
+    <div id="log" role="log" aria-live="polite"></div>
+  </section>
+
+  <section id="step3">
+    <h2 data-i18n="step3">3. Copy it to the Switch</h2>
+    <ol>
+      <li data-i18n-html="step3Extract"></li>
+      <li data-i18n-html="step3Start"></li>
+      <li data-i18n="step3Shaders"></li>
+    </ol>
+  </section>
+
+  <!-- the menu's pages: each takes the place of the three steps -->
+  <section id="howto" class="page" hidden>
+    <h2 data-i18n="navHowto"></h2>
+    <div class="page-text" data-i18n-html="pageHowto"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="requirements" class="page" hidden>
+    <h2 data-i18n="navRequirements"></h2>
+    <div class="page-text" data-i18n-html="pageRequirements"></div>
+    <img class="page-shot" src="./ui/sphaira-forwarder.webp" width="1280" height="720" loading="lazy" data-i18n-alt="forwarderShotAlt" alt="">
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="controls" class="page" hidden>
+    <h2 data-i18n="navControls"></h2>
+    <div class="page-text" data-i18n-html="pageControls"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="faq" class="page" hidden>
+    <h2 data-i18n="navFaq"></h2>
+    <div class="page-text" data-i18n-html="pageFaq"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="troubleshooting" class="page" hidden>
+    <h2 data-i18n="navTrouble"></h2>
+    <div class="page-text" data-i18n-html="pageTrouble"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="report" class="page" hidden>
+    <h2 data-i18n="navReport"></h2>
+    <div class="page-text" data-i18n-html="pageReport"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="changelog" class="page" hidden>
+    <h2 data-i18n="navNews"></h2>
+    <div class="page-text" data-i18n-html="pageNews"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="media" class="page" hidden>
+    <h2 data-i18n="navMedia"></h2>
+    <div class="page-text" data-i18n-html="pageMedia"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="ports" class="page" hidden>
+    <h2 data-i18n="navPorts"></h2>
+    <div class="page-text" data-i18n-html="pagePorts"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="discord" class="page" hidden>
+    <h2>Discord</h2>
+    <p data-i18n-html="spzIntro"></p>
+    <p class="rules-title" data-i18n="spzRules"></p>
+    <ol class="rules">
+      <li data-i18n="spzRule1"></li>
+      <li data-i18n="spzRule2"></li>
+      <li data-i18n-html="spzRule3"></li>
+      <li data-i18n="spzRule4"></li>
+      <li data-i18n="spzRule5"></li>
+      <li data-i18n="spzRule6"></li>
+      <li data-i18n="spzRule7"></li>
+      <li data-i18n="spzRule8"></li>
+    </ol>
+    <p class="note" data-i18n-html="spzPiracy"></p>
+    <div class="page-text" data-i18n-html="spzPrompts"></div>
+    <!-- TO REVIEW: the invite is Switch Port Zone's, as on lm-nx-installer -->
+    <p class="page-actions"><a class="join" href="https://discord.gg/aCaza7xDZH" target="_blank" rel="noopener" data-i18n="spzJoin"></a>
+      <button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="disclaimer" class="page" hidden>
+    <h2 data-i18n="menuDisclaimer"></h2>
+    <div class="page-text" data-i18n-html="pageDisclaimer"></div>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+  <section id="credits" class="page" hidden>
+    <h2 data-i18n="menuCredits"></h2>
+    <ul class="credits">
+      <li data-i18n-html="crStevens"></li>
+      <li data-i18n-html="crBase"></li>
+      <li data-i18n-html="crRexglue"></li>
+      <li data-i18n-html="crRenut"></li>
+      <li data-i18n-html="crDevkit"></li>
+      <li data-i18n-html="crLibs"></li>
+      <li data-i18n-html="crFont"></li>
+      <li data-i18n-html="crMicrosoft"></li>
+    </ul>
+    <p class="page-actions"><button type="button" class="back-to-steps" data-i18n="backToSteps"></button></p>
+  </section>
+
+  <footer>
+    <!-- TO REVIEW: the port's public repository (placeholder until it is published) -->
+    <p class="source"><a href="https://github.com/StevensND/gears-nx" target="_blank" rel="noopener" data-i18n="sourceCode">Source Code</a></p>
+    <div class="links">
+      <a href="https://github.com/StevensND" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.930 0-1.31.465-2.38 1.235-3.220-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.300 1.230.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a href="https://ko-fi.com/stevenss" target="_blank" rel="noopener" aria-label="Ko-fi" title="Ko-fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.881 8.948c-.773-4.085-4.859-4.593-4.859-4.593H.723c-.604 0-.679.798-.679.798s-.082 7.324-.022 11.822c.164 2.424 2.586 2.672 2.586 2.672s8.267-.023 11.966-.049c2.438-.426 2.683-2.566 2.658-3.734 4.352.24 7.422-2.831 6.649-6.916zm-11.062 3.511c-1.246 1.453-4.011 3.976-4.011 3.976s-.121.119-.31.023c-.076-.057-.108-.09-.108-.09-.443-.441-3.368-3.049-4.034-3.954-.709-.965-1.041-2.7-.091-3.71.951-1.01 3.005-1.086 4.363.407 0 0 1.565-1.782 3.468-.963 1.904.82 1.832 3.011.723 4.311zm6.173.478c-.928.116-1.682.028-1.682.028V7.284h1.770s1.971.551 1.971 2.638c0 1.913-.985 2.667-2.059 3.015z"/></svg></a>
+      <a href="https://www.paypal.com/paypalme/stevensnd" target="_blank" rel="noopener" aria-label="PayPal" title="PayPal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.570 0 4.578.543 5.690 1.810 1.010 1.150 1.304 2.420 1.012 4.287-.023.143-.047.288-.077.437-.983 5.050-4.349 6.797-8.647 6.797h-2.190c-.524 0-.968.382-1.050.900l-1.120 7.106zm14.146-14.420a3.350 3.350 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.930 4.778-4.005 7.201-9.138 7.201h-2.190a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.240 1.516a.560.560 0 0 0 .554.647h3.882c.460 0 .850-.334.922-.788.060-.260.760-4.852.816-5.090a.932.932 0 0 1 .923-.788h.580c3.760 0 6.705-1.528 7.565-5.946.360-1.847.174-3.388-.777-4.471z"/></svg></a>
+      <a href="https://x.com/stevensmods" target="_blank" rel="noopener" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.680l-8.040 9.190L24 22.846h-7.406l-5.800-7.584-6.638 7.584H.474l8.600-9.830L0 1.154h7.594l5.243 6.932ZM17.610 20.644h2.039L6.486 3.240H4.298Z"/></svg></a>
+      <a href="https://www.youtube.com/@StevensxD" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.070 0 12 0 12s0 3.930.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.930 24 12 24 12s0-3.930-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+      <a href="https://www.reddit.com/user/StevenssND/" target="_blank" rel="noopener" aria-label="Reddit" title="Reddit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg></a>
+      <a href="https://gbatemp.net/members/stevensnd.438828/" target="_blank" rel="noopener" aria-label="GBAtemp" title="GBAtemp"><svg viewBox="0 0 118.06 113.06" aria-hidden="true"><path d="M98.19 6c.57 0 13.87.03 13.87 2.42l-3.08 2.85-3.07 2.83a81.372 81.372 0 00-15.5 21.7c9.34-3.12 14.76-4.62 16.54-4.62.03 8.91-5.11 16.7-7.3 20.02-.61.92-1.04 1.58-.98 1.69l4.18-.23 3.86-.23c.03 2.52-2.68 8.8-5.77 13.46 1.17 2.3 1.79 5.02 1.79 7.83 0 7.83-4.8 14.2-10.71 14.2-.76 0-1.52-.11-2.26-.32C83.7 99.41 70 107.05 54.9 107.05c-15.28 0-29.04-7.76-35.05-19.78-.99.44-2.06.65-3.15.65-5.89 0-10.7-6.37-10.7-14.19 0-4.71 1.75-9.1 4.69-11.75C7.25 52.93 6 42.01 6 36.88l3.19 2.1 6.29 4.25c-.04-10.4 4.26-25.79 12.23-33.77l.52 1.9c.72 6.33 1.84 12.38 3.34 18.01C50.03 14.51 78.2 7.51 96.7 6.03c.23-.02.76-.03 1.49-.03m0-6c-1.32 0-1.8.04-1.96.05-16.97 1.36-41.76 7.2-60.77 19.21-.51-2.78-.93-5.64-1.26-8.57a5.7 5.7 0 00-.17-.9l-.52-1.9a6 6 0 00-5.79-4.42c-1.57 0-3.11.62-4.25 1.76-6.72 6.73-11.09 17.5-12.95 27.44l-1.21-.8a5.986 5.986 0 00-6.14-.27A5.966 5.966 0 000 36.88C0 41.17.85 51.1 3.9 60.7 1.42 64.3 0 68.92 0 73.73c0 11.14 7.5 20.2 16.71 20.2h.09c7.84 11.75 22.3 19.13 38.12 19.13 15.8 0 30.31-7.41 38.12-19.17 8.75-.63 15.71-9.43 15.71-20.16 0-2.51-.38-4.97-1.1-7.26 2.47-4.32 5.12-10.23 5.08-14.09a6.009 6.009 0 00-3.64-5.45c2.06-4.28 3.9-9.72 3.88-15.76a5.994 5.994 0 00-6-5.98c-.7 0-1.63.08-3.15.39 1.93-2.5 4.02-4.89 6.27-7.15l2.98-2.75 3.08-2.86a6.025 6.025 0 001.92-4.4c0-1.63-.64-5.59-6.52-7.18-1.47-.4-3.32-.69-5.66-.9-3.65-.33-7.3-.34-7.7-.34z"/><path d="M73.01 87.68c-2.81 0-5.1-2.28-5.1-5.09s2.29-5.09 5.1-5.09 5.1 2.29 5.1 5.09-2.28 5.09-5.1 5.09zm7.67-7.66c-2.81 0-5.1-2.29-5.1-5.09 0-2.81 2.29-5.09 5.1-5.09 2.81 0 5.1 2.29 5.1 5.09 0 2.81-2.29 5.09-5.1 5.09zm-15.33 0c-2.81 0-5.1-2.29-5.1-5.09 0-2.81 2.29-5.09 5.1-5.09s5.1 2.29 5.1 5.09c0 2.81-2.29 5.09-5.1 5.09zm7.77-7.76c-2.81 0-5.1-2.29-5.1-5.09 0-2.81 2.29-5.09 5.1-5.09s5.1 2.29 5.1 5.09c0 2.81-2.29 5.09-5.1 5.09z"/><path d="M36.83 87.69c-1.79 0-3.25-1.59-3.25-3.55v-4.07H29.3c-1.96 0-3.55-1.46-3.55-3.25v-3.33c0-1.79 1.59-3.25 3.55-3.25h4.28v-4.27c0-1.96 1.46-3.55 3.25-3.55h3.33c1.79 0 3.25 1.59 3.25 3.55v4.27h4.08c1.96 0 3.56 1.46 3.56 3.25v3.33c0 1.79-1.6 3.25-3.56 3.25h-4.08v4.07c0 1.96-1.46 3.55-3.25 3.55h-3.33z"/></svg></a>
+    </div>
+    <p class="signature" data-i18n="signature">a StevensND project</p>
+    <p class="legal" data-i18n="legal"></p>
+  </footer>
+</main>
+<!-- ?v=: a new name when app.js or the texts change, so a browser never keeps an old copy (raise it with them) -->
+<script type="module" src="./app.js?v=21"></script>
+</body>
+</html>

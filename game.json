@@ -1,0 +1,17 @@
+{
+  "title": "Gears of War",
+  "package": "gears-nx",
+  "nro": "gears-nx.nro",
+  "shaders": true,
+  "lz4": [],
+  "skip": ["\\$SystemUpdate/.*", "default\\.xexp"],
+  "needs": ["WarGame/CookedXenon/.*", "WarGame/Movies/.*", "WarGame/Localization/.*", "WarGame/Config/.*"],
+  "dlc": false,
+  "update": { "title": "title update 5" },
+  "texts": {
+    "game": "Your Xbox 360 disc of Gears of War as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code> and <code>WarGame/</code>).",
+    "update": "Gears of War's title update 5, as the Xbox 360 package you have (a <code>LIVE</code> file), the folder that holds it, or the folder it was extracted to (with <code>default.xexp</code>, the <code>.xxx</code> packages and the <code>.ini</code> files).",
+    "settings": "The game writes its settings file, <code>gears.toml</code>, at its first start.",
+    "footer": "Gears of War is a trademark of Microsoft Corporation. Not affiliated with or endorsed by Epic Games, Microsoft or Nintendo."
+  }
+}
