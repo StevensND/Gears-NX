@@ -41,6 +41,7 @@
 #include <rex/system/xtypes.h>
 
 REXCVAR_DEFINE_UINT32(user_language, 1, "Kernel", "User's language ID");
+REXCVAR_DECLARE(bool, input_shared_until_coop);  // gears-nx: input/input_system.cpp
 // Port 159 (from fnxf_xiii): XamUserWriteProfileSettings keeps the INT32, INT64, DATETIME, DOUBLE, FLOAT and WSTRING
 // settings too (only BINARY and CONTENT were kept: a game's other saved options were lost, "Unimplemented data type").
 REXCVAR_DEFINE_BOOL(banjo_xam_profile_all_types, false, "Kernel",
@@ -202,6 +203,14 @@ namespace {
 // sponsor; it has no profile settings and no content of its own.
 std::atomic<uint32_t> g_guests{0};
 
+// gears-nx (2026-12-01, input_shared_until_coop): the users 1-3 signed in for split-screen co-op (bit n = user n), as
+// local profiles of their own ("Player N", their own XUID, no guest flag); see XamShowSigninUI_entry and CoopPoll.
+std::atomic<uint32_t> g_coop_users{0};
+
+bool IsCoopUser(uint32_t user_index) {
+  return user_index >= 1 && user_index < 4 && ((g_coop_users.load(std::memory_order_relaxed) >> user_index) & 1);
+}
+
 // gears-nx (xam_all_users_signed_in): users 1-3 signed in whatever the sign-in screen did.
 bool AllUsersSignedIn() {
   static const bool on = REXCVAR_GET(xam_all_users_signed_in);
@@ -210,12 +219,19 @@ bool AllUsersSignedIn() {
 
 // gears-nx (xam_all_users_signed_in without xam_guest_profiles): users 1-3 are user 0's profile itself.
 bool SharesProfile(uint32_t user_index) {
-  return user_index >= 1 && user_index < 4 && AllUsersSignedIn() && !REXCVAR_GET(xam_guest_profiles);
+  return user_index >= 1 && user_index < 4 && AllUsersSignedIn() && !REXCVAR_GET(xam_guest_profiles) &&
+         !IsCoopUser(user_index);  // gears-nx: a co-op player is a profile of its own
+}
+
+// A local profile of its own rather than a guest of user 0: ilomilo-nx's xam_guest_profiles, or a co-op player.
+bool OwnProfile(uint32_t user_index) {
+  return REXCVAR_GET(xam_guest_profiles) || IsCoopUser(user_index);
 }
 
 bool IsGuest(uint32_t user_index) {
   return user_index >= 1 && user_index < 4 &&
-         (AllUsersSignedIn() || ((g_guests.load(std::memory_order_relaxed) >> user_index) & 1));
+         (AllUsersSignedIn() || IsCoopUser(user_index) ||
+          ((g_guests.load(std::memory_order_relaxed) >> user_index) & 1));
 }
 
 // The profile's XUID with the guest number in bits 54 and 55 (distinct from the profile's and from each other); the
@@ -228,6 +244,7 @@ uint64_t GuestXuid(uint32_t user_index) {
 // "Name(1)", as the console names guests; at most 15 characters. ilomilo-nx (xam_guest_profiles): "Player 2". The
 // profile's own name with xam_all_users_signed_in alone.
 std::string GuestName(uint32_t user_index) {
+  if (IsCoopUser(user_index)) return "Player " + std::to_string(user_index + 1);  // gears-nx: co-op
   if (SharesProfile(user_index)) return REX_KERNEL_STATE()->user_profile()->name();
   if (REXCVAR_GET(xam_guest_profiles)) return "Player " + std::to_string(user_index + 1);
   std::string name = REX_KERNEL_STATE()->user_profile()->name();
@@ -264,7 +281,7 @@ uint32_t SignInGuests() {
     }
     g_guests.store(guests, std::memory_order_relaxed);
   }
-  return 1u | guests;
+  return 1u | guests | g_coop_users.load(std::memory_order_relaxed);
 }
 
 // culdcept-nx (2026-11-19, the user's second controller in Culdcept Saga's Versus lobby): a controller that connects
@@ -272,6 +289,86 @@ uint32_t SignInGuests() {
 // signing in through the Guide would. The lobby opens the sign-in screen once; a pad switched on after it had no profile
 // and its presses were ignored. Checked from XamInputGetState, at most every half second.
 std::atomic<bool> g_signin_screen_shown{false};
+
+// gears-nx (2026-12-01, input_shared_until_coop): split-screen co-op. Gears of War opens the sign-in screen from one
+// place (sub_824C1FD8, through XShowSigninUI's wrapper sub_82C03D18) with 1, 2 or 4 panes (any other count it forces to
+// 1): 2 or more is its split-screen co-op asking for the second player. Until then every controller drives player 1 and
+// only user 0 is signed in (its single-player campaign refuses two signed-in profiles: "Too many sessions"). With two
+// or more panes: one controller per player, and controllers 2 to (panes) signed in as local profiles of their own
+// ("Player N", their own XUID; never user 0's profile, so the game sees two distinct profiles and user 0's save stays
+// its own). With one pane: the co-op players signed out and every controller back on player 1. While co-op is on, a
+// co-op player whose controller disconnects is signed out (and one that connects within the panes signed in); with
+// none left, every controller is back on player 1. The game is told each change (XN_SYS_SIGNINCHANGED).
+std::atomic<uint32_t> g_coop_panes{0};  // the panes of the co-op sign-in screen; 0: single player
+
+rex::input::InputSystem* CoopInput() {
+  if (!REXCVAR_GET(input_shared_until_coop)) return nullptr;
+  auto* input = static_cast<rex::input::InputSystem*>(REX_KERNEL_STATE()->emulator()->input_system());
+  return input && input->SwitchesForCoop() ? input : nullptr;
+}
+
+// The connected controllers 2 to (panes) as the co-op users' mask.
+uint32_t CoopConnected(rex::input::InputSystem* input, uint32_t panes) {
+  uint32_t mask = 0;
+  for (uint32_t user = 1; user < 4 && user < panes; ++user) {
+    if (input->IsSlotConnected(user)) mask |= 1u << user;
+  }
+  return mask;
+}
+
+// B19 (the user's console test of B18): Gears' split-screen needs the second profile signed in beforehand, and player 2
+// signs in by pressing Y on its own controller (the sign-in screen with one pane). So a controller 2-4 that pressed a
+// button just now opened this screen: it is signed in as "Player N" (and every controller is its own player). Opened
+// with one pane by player 1 (its Y, Player Profiles): the co-op players signed out, back to single player.
+constexpr int64_t kSigninPressMs = 1500;
+
+void CoopSignin(uint32_t panes) {
+  auto* input = CoopInput();
+  if (!input) return;
+  uint32_t pressed = 0;
+  for (uint32_t user = 1; user < 4; ++user) {
+    if (input->IsSlotConnected(user) && input->SlotPressedWithin(user, kSigninPressMs)) pressed |= 1u << user;
+  }
+  if (panes >= 2 || pressed) {
+    const uint32_t mask = (panes >= 2 ? CoopConnected(input, panes) : 0u) | pressed |
+                          g_coop_users.load(std::memory_order_relaxed);
+    input->SetPerSlotPlayers(true);
+    g_coop_users.store(mask, std::memory_order_relaxed);
+    g_coop_panes.store(panes >= 2 ? panes : 4u, std::memory_order_relaxed);
+    REXKRNL_INFO("[XAM] co-op sign-in ({} panes, pressed {:04b}): one controller per player, users {:04b} signed in",
+                 panes, pressed, 1u | mask);
+  } else {
+    if (g_coop_panes.load(std::memory_order_relaxed) || g_coop_users.load(std::memory_order_relaxed))
+      REXKRNL_INFO("[XAM] single-player sign-in: co-op players signed out, every controller on player 1");
+    g_coop_users.store(0, std::memory_order_relaxed);
+    g_coop_panes.store(0, std::memory_order_relaxed);
+    input->SetPerSlotPlayers(false);
+  }
+}
+
+// Twice a second at most, from the game's sign-in polls while co-op is on.
+void CoopPoll() {
+  const uint32_t panes = g_coop_panes.load(std::memory_order_relaxed);
+  if (!panes) return;
+  static std::atomic<int64_t> next_ms{0};
+  const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                          std::chrono::steady_clock::now().time_since_epoch()).count();
+  int64_t next = next_ms.load(std::memory_order_relaxed);
+  if (now < next || !next_ms.compare_exchange_strong(next, now + 500)) return;
+  auto* input = CoopInput();
+  if (!input) return;
+  const uint32_t before = g_coop_users.load(std::memory_order_relaxed);
+  const uint32_t mask = before & CoopConnected(input, panes);  // B19: only signs out (a controller that left)
+  if (mask == before) return;
+  g_coop_users.store(mask, std::memory_order_relaxed);
+  if (before && !mask) {  // the last co-op player left: single player again
+    g_coop_panes.store(0, std::memory_order_relaxed);
+    input->SetPerSlotPlayers(false);
+  }
+  REXKRNL_INFO("[XAM] co-op controllers changed: users {:04b} signed in; the game told (XN_SYS_SIGNINCHANGED)",
+               1u | mask);
+  REX_KERNEL_STATE()->BroadcastNotification(0x0000000A, 1u | g_guests.load(std::memory_order_relaxed) | mask);
+}
 
 }  // namespace
 
@@ -353,6 +450,7 @@ i32 XamUserGetXUID_entry(u32 user_index, u32 type_mask, mapped_u64 xuid_ptr) {
 
 u32 XamUserGetSigninState_entry(u32 user_index) {
   uint32_t signin_state = 0;
+  CoopPoll();  // gears-nx: input_shared_until_coop
   if (user_index < 4) {
     if (user_index == 0) {
       const auto& user_profile = REX_KERNEL_STATE()->user_profile();
@@ -397,10 +495,11 @@ i32 XamUserGetSigninInfo_entry(u32 user_index, u32 flags, ppc_ptr_t<X_USER_SIGNI
 
   std::memset(info, 0, sizeof(X_USER_SIGNIN_INFO));
   if (user_index >= 1 && user_index < 4) AutoSignInGuests();  // ilomilo-nx: its per-frame sign-in poll
+  CoopPoll();  // gears-nx: input_shared_until_coop
   if (IsGuest(user_index)) {
     info->xuid = GuestXuid(user_index);
     // ilomilo-nx: a local profile of its own, not a guest; gears-nx: or user 0's profile itself
-    const bool profile = REXCVAR_GET(xam_guest_profiles) || SharesProfile(user_index);
+    const bool profile = OwnProfile(user_index) || SharesProfile(user_index);
     info->unk08 = profile ? 0 : 2;  // dwInfoFlags: XUSER_INFO_FLAG_GUEST
     info->signin_state = SharesProfile(user_index) ? REX_KERNEL_STATE()->user_profile()->signin_state() : 1u;
     info->unk10 = profile ? 0 : static_cast<uint32_t>(user_index);  // dwGuestNumber
@@ -647,7 +746,7 @@ u32 XamUserWriteProfileSettings_entry(u32 title_id, u32 user_index, u32 setting_
     // Only support user 0. ilomilo-nx (xam_guest_profiles): players 2 to 4 are profiles of their own, so their writes
     // succeed (not kept: only player 1's profile is stored).
     const X_RESULT result =
-        IsGuest(user_index) && REXCVAR_GET(xam_guest_profiles) ? X_ERROR_SUCCESS : X_ERROR_NO_SUCH_USER;
+        IsGuest(user_index) && OwnProfile(user_index) ? X_ERROR_SUCCESS : X_ERROR_NO_SUCH_USER;
     if (overlapped) {
       REX_KERNEL_STATE()->CompleteOverlappedImmediate(overlapped.guest_address(), result);
       return X_ERROR_IO_PENDING;
@@ -874,6 +973,7 @@ u32 XamShowSigninUI_entry(u32 unk, u32 unk_mask) {
   // XN_SYS_SIGNINCHANGED, with the mask of the signed-in users: the profile, and as its guests the further
   // controllers that are connected now (xam_guest_signin)
   g_signin_screen_shown.store(true, std::memory_order_relaxed);  // culdcept-nx: later pads signed in too
+  CoopSignin(uint32_t(unk));  // gears-nx: input_shared_until_coop (unk: the panes)
   if (REXCVAR_GET(xam_signin_ui_opens)) {
     REX_KERNEL_STATE()->BroadcastNotification(0x00000009, 1);  // XN_SYS_UI (on): the screen opens
   }

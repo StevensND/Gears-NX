@@ -80,6 +80,16 @@ REXCVAR_DEFINE_BOOL(input_rumble, true, "Input",
 // controller takes its own npad, so it became player 2: once the player 1 profile signed in, Gears listened to that
 // player's controller only and the remote tests could not reach the chapter menu. Off by default (split-screen co-op
 // keeps one controller a player); the console test runs set it.
+// gears-nx (2026-12-01, the user: any controller in single player, split-screen co-op working): every controller drives
+// player 1 until the game asks for more than one player (XamShowSigninUI with two or more panes, Gears' split-screen
+// co-op), then one controller per player, back to shared when it asks for one player again (kernel/xam/xam_user.cpp).
+// A Switch Lite with an external controller, or attached Joy-Cons and another controller, plays single player with
+// either; only user 0 is signed in then, so Gears' single-player campaign never sees two profiles ("Too many
+// sessions"). Takes precedence over input_shared_player1.
+REXCVAR_DEFINE_BOOL(input_shared_until_coop, false, "Input",
+                    "Every controller drives player 1 until the game asks for more players (split-screen co-op): "
+                    "then one controller per player, the further ones signed in as local profiles of their own")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 REXCVAR_DEFINE_BOOL(input_shared_player1, false, "Input",
                     "Every controller drives player 1 (their presses merged); players 2-4 see none. For remote "
                     "control in single player; off for split-screen")
@@ -93,6 +103,23 @@ namespace {
 std::vector<DeviceId>& UserDeviceScratch() {
   thread_local std::vector<DeviceId> ids;
   return ids;
+}
+
+// gears-nx (2026-12-01, input_shared_until_coop): when each device last had a button down (SlotPressedWithin).
+int64_t SteadyMs() {
+  return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+
+void NotePress(std::vector<std::pair<DeviceId, int64_t>>& presses, DeviceId id) {
+  const int64_t now = SteadyMs();
+  for (auto& [device, when] : presses) {
+    if (device == id) {
+      when = now;
+      return;
+    }
+  }
+  presses.emplace_back(id, now);
 }
 
 // Synthetic devices are parked past every physical ordinal so they cannot push
@@ -547,6 +574,50 @@ bool InputSystem::IsUserConnected(uint32_t user_index) {
   return !ids.empty();
 }
 
+// gears-nx (2026-12-01, input_shared_until_coop): the switch of SharedUntilCoopAssignment (device_assignment.h), set
+// from XamShowSigninUI (kernel/xam/xam_user.cpp). A flag: GetState and the others keep reading under devices_mutex_.
+bool InputSystem::SwitchesForCoop() const {
+  std::lock_guard<std::recursive_mutex> devices_lock(devices_mutex_);
+  return dynamic_cast<SharedUntilCoopAssignment*>(assignment_.get()) != nullptr;
+}
+
+void InputSystem::SetPerSlotPlayers(bool on) {
+  std::lock_guard<std::recursive_mutex> devices_lock(devices_mutex_);
+  if (auto* a = dynamic_cast<SharedUntilCoopAssignment*>(assignment_.get())) a->SetPerSlot(on);
+}
+
+bool InputSystem::PerSlotPlayers() const {
+  std::lock_guard<std::recursive_mutex> devices_lock(devices_mutex_);
+  auto* a = dynamic_cast<SharedUntilCoopAssignment*>(assignment_.get());
+  return a && a->per_slot();
+}
+
+bool InputSystem::IsSlotConnected(uint32_t user_index) {
+  std::lock_guard<std::recursive_mutex> devices_lock(devices_mutex_);
+  RefreshDevices();
+  if (auto* a = dynamic_cast<SharedUntilCoopAssignment*>(assignment_.get())) return a->SlotHasDevice(user_index);
+  if (!assignment_) return false;
+  std::vector<DeviceId>& ids = UserDeviceScratch();
+  assignment_->DevicesForUser(user_index, ids);
+  return !ids.empty();
+}
+
+bool InputSystem::SlotPressedWithin(uint32_t user_index, int64_t ms) {
+  std::lock_guard<std::recursive_mutex> devices_lock(devices_mutex_);
+  RefreshDevices();
+  auto* a = dynamic_cast<SharedUntilCoopAssignment*>(assignment_.get());
+  if (!a) return false;
+  std::vector<DeviceId> ids;
+  a->SlotDevices(user_index, ids);
+  const int64_t now = SteadyMs();
+  for (DeviceId id : ids) {
+    for (const auto& [device, when] : last_press_ms_) {
+      if (device == id && now - when <= ms) return true;
+    }
+  }
+  return false;
+}
+
 X_RESULT InputSystem::GetState(uint32_t user_index, X_INPUT_STATE* out_state) {
   SCOPE_profile_cpu_f("hid");
   // banjo-nx (2026-10-19, input latency): the late input delay (first read after a Swap) and the latency probe.
@@ -614,6 +685,7 @@ X_RESULT InputSystem::GetState(uint32_t user_index, X_INPUT_STATE* out_state) {
       continue;
     }
     active_devices_.Observe(user_index, id, state.gamepad);
+    if (state.gamepad.buttons) NotePress(last_press_ms_, id);  // gears-nx: SlotPressedWithin
     if (!any) {
       merged = state;
       any = true;
@@ -772,7 +844,9 @@ std::unique_ptr<InputSystem> CreateDefaultInputSystem(bool tool_mode) {
   // NOP driver (primary in tool mode, fallback otherwise)
   uint8_t nop_index = tool_mode ? 0 : 1;
   input->AddDriver(std::make_unique<nop::NopInputDriver>(nullptr, nop_index));
-  if (REXCVAR_GET(input_shared_player1))  // gears-nx (2026-11-20)
+  if (REXCVAR_GET(input_shared_until_coop))  // gears-nx (2026-12-01)
+    input->SetDeviceAssignment(std::make_unique<SharedUntilCoopAssignment>());
+  else if (REXCVAR_GET(input_shared_player1))  // gears-nx (2026-11-20)
     input->SetDeviceAssignment(std::make_unique<SharedAssignment>());
   else
     input->SetDeviceAssignment(std::make_unique<SlotAssignment>());

@@ -13,6 +13,7 @@
 #include <atomic>
 #include <memory>
 #include <mutex>
+#include <utility>
 #include <vector>
 
 #include <rex/input/device_assignment.h>
@@ -47,6 +48,16 @@ class InputSystem : public system::IInputSystem {
   X_RESULT GetCapabilities(uint32_t user_index, uint32_t flags, X_INPUT_CAPABILITIES* out_caps);
   X_RESULT GetState(uint32_t user_index, X_INPUT_STATE* out_state);
   bool IsUserConnected(uint32_t user_index);  // hexic2-nx: a controller now, without a read (xam_guest_signin_on_connect)
+  // gears-nx (2026-12-01, input_shared_until_coop): whether the assignment switches (false: another assignment);
+  // one controller per player (true) or every controller as player 1 (false); and whether controller slot N has a
+  // device whichever view the game sees.
+  bool SwitchesForCoop() const;
+  void SetPerSlotPlayers(bool on);
+  bool PerSlotPlayers() const;
+  bool IsSlotConnected(uint32_t user_index);
+  // Whether controller slot N's device had a button down within the last `ms` milliseconds (the controller that
+  // opened the game's sign-in screen).
+  bool SlotPressedWithin(uint32_t user_index, int64_t ms);
   X_RESULT SetState(uint32_t user_index, X_INPUT_VIBRATION* vibration);
   X_RESULT GetKeystroke(uint32_t user_index, uint32_t flags, X_INPUT_KEYSTROKE* out_keystroke);
 
@@ -63,6 +74,9 @@ class InputSystem : public system::IInputSystem {
 
   std::unique_ptr<DeviceAssignment> assignment_;
   ActiveDeviceTracker active_devices_;
+  // gears-nx (2026-12-01): when each device last had a button down, steady_clock milliseconds (GetState; under
+  // devices_mutex_). See SlotPressedWithin.
+  std::vector<std::pair<DeviceId, int64_t>> last_press_ms_;
 
   // Ordered by ordinal. Ordinals are never recycled, so unplugging pad one
   // does not renumber pad two.
