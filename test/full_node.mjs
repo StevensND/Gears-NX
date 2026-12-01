@@ -104,6 +104,10 @@ else if (updateAt) {
 }
 const report = await buildPackage({
   game, manifest, files, dlc: dlcDir ? folderFiles(dlcDir) : [], update, fetchRelease, tools, sink, compile: !flag('no-compile'),
+  // gears-nx-installer (2026-12-01): --update-only, the page's update package; --region=N, the full package's
+  // gears.toml with game_region = N (the Spanish pages' third row)
+  updateOnly: flag('update-only'),
+  settings: opt('region', null) ? { game_region: opt('region') } : null,
   events: {
     log: (t) => console.log(`${stamp()} ${t}`),
     progress: (f) => { const now = performance.now(); if (now - shown > 20000 || f === 1) { shown = now; console.log(`${stamp()} ${(100 * f).toFixed(0)} %`); } },

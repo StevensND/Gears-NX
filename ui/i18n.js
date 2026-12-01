@@ -89,6 +89,10 @@ const TEXTS = {
     chooseIso: 'Disc image (.iso)',
     chooseFolder: 'Extracted folder',
     choosePackage: 'Update package',
+    regionName: 'Region',
+    regionSpain: 'Spain',
+    regionLatam: 'Latin America',
+    regionChosen: 'Spanish from <strong>{region}</strong> (voices and texts), already set in <code>gears.toml</code>. Other languages are not affected.',
     gameNotChosen: 'Not chosen yet. The disc as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code> and <code>WarGame/</code>).',
     updateNotChosen: 'Not chosen yet. The <code>LIVE</code> package of title update 5, the folder that holds it, or the folder it was extracted to (with <code>default.xexp</code>).',
     ownCopy:
@@ -97,15 +101,13 @@ const TEXTS = {
     step2: '2. Create the package',
     step2First: 'If you are installing the game for the first time, use:',
     create: 'Create gears-nx.zip',
-    step2Update:
-      'If the game is already installed and you only want to update it (the game, its shaders and its pipeline list; ' +
-      'your saves and settings stay as they are), use:',
+    step2Update: 'If the game is already installed and you only want to update it (the game program and its gears.toml; your shaders and saves stay as they are), use:',
     createUpdate: 'Create gears-nx-update.zip',
-    step2Needs: 'Both need the disc and the title update chosen in step 1: the shaders are made from them.',
+    step2Needs: 'Both need the disc and the title update chosen in step 1. The full one makes the shaders from them; the update only checks them and takes a few seconds.',
     step3: '3. Copy it to the Switch',
     step3Extract:
       'Extract the downloaded <code>.zip</code> to the <strong>root of the SD card</strong>: it makes ' +
-      '<code>switch/gears-nx/</code>. When you update, let it replace the files that are already there.',
+      '<code>switch/gears-nx/</code>. To update, copy the two files of the update zip into that folder.',
     step3Start:
       'Start the game with the <strong>Gears Of War</strong> forwarder from the Home screen. If you do not have it yet, ' +
       `make it in ${SPHAIRA}: find the game, press X, choose <strong>Install Forwarder</strong>, set ` +
@@ -168,9 +170,8 @@ const TEXTS = {
       'from the copy you own, inside your browser.</p><h3>Which edition works?</h3><p>Only the <strong>Xbox 360 disc</strong> ' +
       'with <strong>title update 5</strong>. The page checks both and tells you if a file is not the right one.</p>' +
       '<h3>Is anything uploaded?</h3><p>No. Your files are read only in your browser and the zip is saved straight to ' +
-      'your computer.</p><h3>How do I update?</h3><p>Make <code>gears-nx-update.zip</code> on this page and extract it ' +
-      'over the old one. It holds the game program, its shaders and its pipeline list: your saves and settings stay as ' +
-      'they are.</p><h3>What are the shaders?</h3><p>Small programs for the GPU. This page makes them from your own game ' +
+      'your computer.</p><h3>How do I update?</h3><p>Make <code>gears-nx-update.zip</code> on this page and copy its two files into <code>switch/gears-nx/</code>, ' +
+      'replacing the ones there. It holds the new program and its <code>gears.toml</code> (your settings go back to their defaults); the shaders and saves already on your console stay as they are.</p><h3>What are the shaders?</h3><p>Small programs for the GPU. This page makes them from your own game ' +
       'files and compiles them for the Switch while it makes the package, so the first start only loads them.</p>' +
       '<h3>Where are the settings?</h3><p>The game writes <code>switch/gears-nx/gears.toml</code> at its first start.</p>' +
       `<h3>Do you want to make a port from Xbox 360 to Nintendo Switch?</h3><p>Use ${link(PROMPT_PORT, 'this prompt')}.</p><h3>Do you already have a port from Xbox 360 to Nintendo Switch and want to improve its performance?</h3><p>Use ${link(PROMPT_REBASE, 'this other prompt')}.</p>`,
@@ -259,6 +260,10 @@ const TEXTS = {
     chooseIso: 'Imagen de disco (.iso)',
     chooseFolder: 'Carpeta extraída',
     choosePackage: 'Paquete de la actualización',
+    regionName: 'Región',
+    regionSpain: 'España',
+    regionLatam: 'Latinoamérica',
+    regionChosen: 'Español de <strong>{region}</strong> (voces y textos), ya puesto en el <code>gears.toml</code>. No afecta a otros idiomas.',
     gameNotChosen: 'Sin elegir. El disco como <code>.iso</code>, o la carpeta donde lo extrajiste (con <code>default.xex</code> y <code>WarGame/</code>).',
     updateNotChosen: 'Sin elegir. El paquete <code>LIVE</code> de la title update 5, la carpeta que lo contiene, o la carpeta donde la extrajiste (con <code>default.xexp</code>).',
     ownCopy:
@@ -267,15 +272,13 @@ const TEXTS = {
     step2: '2. Crea el paquete',
     step2First: 'Si instalas el juego por primera vez, usa:',
     create: 'Crear gears-nx.zip',
-    step2Update:
-      'Si el juego ya está instalado y solo quieres actualizarlo (el juego, sus shaders y su lista de pipelines; tus ' +
-      'partidas y ajustes se quedan como están), usa:',
+    step2Update: 'Si el juego ya está instalado y solo quieres actualizarlo (el programa del juego y su gears.toml; tus shaders y partidas se quedan como están), usa:',
     createUpdate: 'Crear gears-nx-update.zip',
-    step2Needs: 'Los dos necesitan el disco y la title update elegidos en el paso 1: los shaders se hacen a partir de ellos.',
+    step2Needs: 'Los dos necesitan el disco y la title update elegidos en el paso 1. El completo hace los shaders a partir de ellos; el de actualización solo los comprueba y tarda unos segundos.',
     step3: '3. Cópialo a la Switch',
     step3Extract:
       'Descomprime el <code>.zip</code> descargado en la <strong>raíz de la tarjeta SD</strong>: crea ' +
-      '<code>switch/gears-nx/</code>. Al actualizar, deja que reemplace los archivos que ya estén.',
+      '<code>switch/gears-nx/</code>. Para actualizar, copia en esa carpeta los dos archivos del zip de actualización.',
     step3Start:
       'Abre el juego con el forwarder <strong>Gears Of War</strong> desde el menú HOME. Si aún no lo tienes, créalo en ' +
       `${SPHAIRA}: busca el juego, pulsa X, elige <strong>Instalar Forwarder</strong>, pon <strong>Espacio de ` +
@@ -340,8 +343,7 @@ const TEXTS = {
       'Xbox 360</strong> con la <strong>title update 5</strong>. La página comprueba los dos y te avisa si un archivo no es ' +
       'el correcto.</p><h3>¿Se sube algo?</h3><p>No. Tus archivos solo se leen en tu navegador y el zip se guarda ' +
       'directamente en tu ordenador.</p><h3>¿Cómo actualizo?</h3><p>Crea <code>gears-nx-update.zip</code> en esta página y ' +
-      'descomprímelo encima del anterior. Lleva el programa del juego, sus shaders y su lista de pipelines: tus partidas y ' +
-      'ajustes se quedan como están.</p><h3>¿Qué son los shaders?</h3><p>Pequeños programas para la GPU. Esta página los ' +
+      'copia sus dos archivos en <code>switch/gears-nx/</code>, reemplazando los que ya estén. Lleva el programa nuevo y su <code>gears.toml</code> (tus ajustes vuelven a los de serie); los shaders y las partidas que ya tienes en la consola se quedan como están.</p><h3>¿Qué son los shaders?</h3><p>Pequeños programas para la GPU. Esta página los ' +
       'crea a partir de los archivos de tu juego y los compila para la Switch mientras hace el paquete, así que el primer ' +
       'arranque solo los carga.</p><h3>¿Dónde están los ajustes?</h3><p>El juego escribe ' +
       '<code>switch/gears-nx/gears.toml</code> en su primer arranque.</p>' +
@@ -432,6 +434,10 @@ const TEXTS = {
     chooseIso: 'Imagen de disco (.iso)',
     chooseFolder: 'Carpeta extraída',
     choosePackage: 'Paquete de la actualización',
+    regionName: 'Región',
+    regionSpain: 'España',
+    regionLatam: 'Latinoamérica',
+    regionChosen: 'Español de <strong>{region}</strong> (voces y textos), ya puesto en el <code>gears.toml</code>. No afecta a otros idiomas.',
     gameNotChosen: 'Sin elegir. El disco como <code>.iso</code>, o la carpeta donde lo extrajiste (con <code>default.xex</code> y <code>WarGame/</code>).',
     updateNotChosen: 'Sin elegir. El paquete <code>LIVE</code> de la title update 5, la carpeta que lo contiene, o la carpeta donde la extrajiste (con <code>default.xexp</code>).',
     ownCopy:
@@ -440,15 +446,13 @@ const TEXTS = {
     step2: '2. Crea el paquete',
     step2First: 'Si instalas el juego por primera vez, usa:',
     create: 'Crear gears-nx.zip',
-    step2Update:
-      'Si el juego ya está instalado y solo quieres actualizarlo (el juego, sus shaders y su lista de pipelines; tus ' +
-      'partidas y ajustes se quedan como están), usa:',
+    step2Update: 'Si el juego ya está instalado y solo quieres actualizarlo (el programa del juego y su gears.toml; tus shaders y partidas se quedan como están), usa:',
     createUpdate: 'Crear gears-nx-update.zip',
-    step2Needs: 'Los dos necesitan el disco y la title update elegidos en el paso 1: los shaders se hacen a partir de ellos.',
+    step2Needs: 'Los dos necesitan el disco y la title update elegidos en el paso 1. El completo hace los shaders a partir de ellos; el de actualización solo los comprueba y tarda unos segundos.',
     step3: '3. Cópialo a la Switch',
     step3Extract:
       'Descomprime el <code>.zip</code> descargado en la <strong>raíz de la tarjeta SD</strong>: crea ' +
-      '<code>switch/gears-nx/</code>. Al actualizar, deja que reemplace los archivos que ya estén.',
+      '<code>switch/gears-nx/</code>. Para actualizar, copia en esa carpeta los dos archivos del zip de actualización.',
     step3Start:
       'Abre el juego con el forwarder <strong>Gears Of War</strong> desde el menú HOME. Si aún no lo tienes, créalo en ' +
       `${SPHAIRA}: busca el juego, presiona X, elige <strong>Instalar Forwarder</strong>, pon <strong>Espacio de ` +
@@ -513,8 +517,7 @@ const TEXTS = {
       'Xbox 360</strong> con la <strong>title update 5</strong>. La página comprueba los dos y te avisa si un archivo no es ' +
       'el correcto.</p><h3>¿Se sube algo?</h3><p>No. Tus archivos solo se leen en tu navegador y el zip se guarda ' +
       'directamente en tu computadora.</p><h3>¿Cómo actualizo?</h3><p>Crea <code>gears-nx-update.zip</code> en esta página y ' +
-      'descomprímelo encima del anterior. Lleva el programa del juego, sus shaders y su lista de pipelines: tus partidas y ' +
-      'ajustes se quedan como están.</p><h3>¿Qué son los shaders?</h3><p>Pequeños programas para la GPU. Esta página los ' +
+      'copia sus dos archivos en <code>switch/gears-nx/</code>, reemplazando los que ya estén. Lleva el programa nuevo y su <code>gears.toml</code> (tus ajustes vuelven a los de serie); los shaders y las partidas que ya tienes en la consola se quedan como están.</p><h3>¿Qué son los shaders?</h3><p>Pequeños programas para la GPU. Esta página los ' +
       'crea a partir de los archivos de tu juego y los compila para la Switch mientras hace el paquete, así que el primer ' +
       'arranque solo los carga.</p><h3>¿Dónde están los ajustes?</h3><p>El juego escribe ' +
       '<code>switch/gears-nx/gears.toml</code> en su primer arranque.</p>' +
@@ -613,15 +616,13 @@ const TEXTS = {
     step2: '2. Créez le paquet',
     step2First: `Si vous installez le jeu pour la première fois, utilisez${NB}:`,
     create: 'Créer gears-nx.zip',
-    step2Update:
-      'Si le jeu est déjà installé et que vous voulez seulement le mettre à jour (le jeu, ses shaders et sa liste de ' +
-      `pipelines${NB}; vos sauvegardes et réglages restent tels quels), utilisez${NB}:`,
+    step2Update: `Si le jeu est déjà installé et que vous voulez seulement le mettre à jour (le programme et son gears.toml${NB}; shaders et sauvegardes restent), utilisez${NB}:`,
     createUpdate: 'Créer gears-nx-update.zip',
-    step2Needs: `Les deux ont besoin du disque et de la title update choisis à l'étape 1${NB}: les shaders sont faits à partir d'eux.`,
+    step2Needs: `Les deux demandent le disque et la mise à jour de l'étape 1${NB}: le complet en tire les shaders, la mise à jour les vérifie (quelques secondes).`,
     step3: '3. Copiez-le sur la Switch',
     step3Extract:
       `Décompressez le <code>.zip</code> téléchargé à la <strong>racine de la carte SD</strong>${NB}: il crée ` +
-      '<code>switch/gears-nx/</code>. Lors d\'une mise à jour, laissez-le remplacer les fichiers déjà présents.',
+      '<code>switch/gears-nx/</code>. Pour mettre à jour, copiez dans ce dossier les deux fichiers du zip de mise à jour.',
     step3Start:
       'Lancez le jeu avec le forwarder <strong>Gears Of War</strong> depuis le menu HOME. Si vous ne l\'avez pas encore, ' +
       `créez-le dans ${SPHAIRA}${NB}: trouvez le jeu, appuyez sur X, choisissez <strong>Install Forwarder</strong>, réglez ` +
@@ -687,9 +688,8 @@ const TEXTS = {
       '5</strong>. La page vérifie les deux et vous prévient si un fichier n\'est pas le bon.</p>' +
       `<h3>Quelque chose est-il envoyé${NB}?</h3><p>Non. Vos fichiers sont lus uniquement dans votre navigateur et le zip ` +
       'est enregistré directement sur votre ordinateur.</p>' +
-      `<h3>Comment mettre à jour${NB}?</h3><p>Créez <code>gears-nx-update.zip</code> sur cette page et décompressez-le ` +
-      `par-dessus l'ancien. Il contient le programme du jeu, ses shaders et sa liste de pipelines${NB}: vos sauvegardes et ` +
-      'réglages restent tels quels.</p>' +
+      `<h3>Comment mettre à jour${NB}?</h3><p>Créez <code>gears-nx-update.zip</code> sur cette page et copiez ses deux fichiers dans <code>switch/gears-nx/</code> ` +
+      `en remplaçant les anciens. Il contient le nouveau programme et son <code>gears.toml</code> (vos réglages reviennent par défaut)${NB}; les shaders et sauvegardes déjà sur la console restent.` + '</p>' +
       `<h3>Que sont les shaders${NB}?</h3><p>De petits programmes pour le GPU. Cette page les crée à partir des fichiers de ` +
       'votre jeu et les compile pour la Switch pendant la création du paquet, donc le premier lancement les charge seulement.</p>' +
       `<h3>Où sont les réglages${NB}?</h3><p>Le jeu écrit <code>switch/gears-nx/gears.toml</code> à son premier lancement.</p>` +
@@ -789,15 +789,13 @@ const TEXTS = {
     step2: '2. Erstelle das Paket',
     step2First: 'Wenn du das Spiel zum ersten Mal installierst, nimm:',
     create: 'gears-nx.zip erstellen',
-    step2Update:
-      'Wenn das Spiel schon installiert ist und du es nur aktualisieren willst (das Spiel, seine Shader und seine ' +
-      'Pipeline-Liste; deine Spielstände und Einstellungen bleiben, wie sie sind), nimm:',
+    step2Update: 'Wenn das Spiel schon installiert ist und du es nur aktualisieren willst (das Spielprogramm und seine gears.toml; Shader und Spielstände bleiben), nimm:',
     createUpdate: 'gears-nx-update.zip erstellen',
-    step2Needs: 'Beide brauchen die Disc und das Title Update aus Schritt 1: Die Shader werden daraus erstellt.',
+    step2Needs: 'Beide brauchen die Disc und das Title Update aus Schritt 1. Das vollständige Paket erstellt daraus die Shader; das Update prüft sie nur und dauert ein paar Sekunden.',
     step3: '3. Kopiere es auf die Switch',
     step3Extract:
       'Entpacke die <code>.zip</code> ins <strong>Hauptverzeichnis der SD-Karte</strong>: Sie erstellt ' +
-      '<code>switch/gears-nx/</code>. Beim Aktualisieren ersetzt sie die vorhandenen Dateien.',
+      '<code>switch/gears-nx/</code>. Zum Aktualisieren kopiere die zwei Dateien des Update-Zips in diesen Ordner.',
     step3Start:
       'Starte das Spiel mit dem Forwarder <strong>Gears Of War</strong> im HOME-Menü. Wenn du ihn noch nicht hast, erstelle ' +
       `ihn in ${SPHAIRA}: Such das Spiel, drück X, wähle <strong>Install Forwarder</strong>, stell <strong>Address ` +
@@ -863,8 +861,7 @@ const TEXTS = {
       '<strong>Xbox-360-Disc</strong> mit <strong>Title Update 5</strong>. Die Seite prüft beides und sagt dir, wenn eine ' +
       'Datei nicht die richtige ist.</p><h3>Wird etwas hochgeladen?</h3><p>Nein. Deine Dateien werden nur in deinem ' +
       'Browser gelesen und die Zip wird direkt auf deinem Computer gespeichert.</p><h3>Wie aktualisiere ich?</h3><p>Erstelle ' +
-      '<code>gears-nx-update.zip</code> auf dieser Seite und entpacke sie über die alte Version. Sie enthält das ' +
-      'Spielprogramm, seine Shader und seine Pipeline-Liste: Deine Spielstände und Einstellungen bleiben, wie sie sind.</p>' +
+      '<code>gears-nx-update.zip</code> auf dieser Seite und kopiere ihre zwei Dateien nach <code>switch/gears-nx/</code> und ersetze die alten. Sie enthält das neue Programm und seine <code>gears.toml</code> (deine Einstellungen werden zurückgesetzt); Shader und Spielstände auf der Konsole bleiben, wie sie sind.</p>' +
       '<h3>Was sind die Shader?</h3><p>Kleine Programme für die GPU. Diese Seite erstellt sie aus deinen Spieldateien und ' +
       'kompiliert sie für die Switch, während sie das Paket macht, also lädt der erste Start sie nur.</p>' +
       '<h3>Wo sind die Einstellungen?</h3><p>Das Spiel schreibt <code>switch/gears-nx/gears.toml</code> beim ersten Start.</p>' +
@@ -963,15 +960,13 @@ const TEXTS = {
     step2: '2. Crea il pacchetto',
     step2First: 'Se installi il gioco per la prima volta, usa:',
     create: 'Crea gears-nx.zip',
-    step2Update:
-      'Se il gioco è già installato e vuoi solo aggiornarlo (il gioco, i suoi shader e la sua lista di pipeline; i tuoi ' +
-      'salvataggi e le impostazioni restano come sono), usa:',
+    step2Update: 'Se il gioco è già installato e vuoi solo aggiornarlo (il programma del gioco e il suo gears.toml; shader e salvataggi restano come sono), usa:',
     createUpdate: 'Crea gears-nx-update.zip',
-    step2Needs: 'Entrambi richiedono il disco e la title update scelti al passo 1: gli shader vengono creati da essi.',
+    step2Needs: 'Entrambi richiedono il disco e il title update scelti al passo 1. Il pacchetto completo crea gli shader da questi; l\'aggiornamento li controlla soltanto e richiede pochi secondi.',
     step3: '3. Copialo sulla Switch',
     step3Extract:
       'Estrai lo <code>.zip</code> scaricato nella <strong>radice della scheda SD</strong>: crea ' +
-      '<code>switch/gears-nx/</code>. Quando aggiorni, lascia che sostituisca i file già presenti.',
+      '<code>switch/gears-nx/</code>. Per aggiornare, copia in quella cartella i due file dello zip di aggiornamento.',
     step3Start:
       'Avvia il gioco con il forwarder <strong>Gears Of War</strong> dal menu HOME. Se non lo hai ancora, crealo in ' +
       `${SPHAIRA}: trova il gioco, premi X, scegli <strong>Install Forwarder</strong>, imposta <strong>Address ` +
@@ -1035,9 +1030,8 @@ const TEXTS = {
       'dalla tua copia, nel tuo browser.</p><h3>Quale edizione funziona?</h3><p>Solo il <strong>disco Xbox 360</strong> con ' +
       'la <strong>title update 5</strong>. La pagina li controlla entrambi e ti avvisa se un file non è quello giusto.</p>' +
       '<h3>Viene caricato qualcosa?</h3><p>No. I tuoi file vengono letti solo nel browser e lo zip viene salvato ' +
-      'direttamente sul computer.</p><h3>Come aggiorno?</h3><p>Crea <code>gears-nx-update.zip</code> in questa pagina ed ' +
-      'estrailo sopra quello vecchio. Contiene il programma del gioco, i suoi shader e la sua lista di pipeline: i tuoi ' +
-      'salvataggi e le impostazioni restano come sono.</p><h3>Cosa sono gli shader?</h3><p>Piccoli programmi per la GPU. ' +
+      'direttamente sul computer.</p><h3>Come aggiorno?</h3><p>Crea <code>gears-nx-update.zip</code> in questa pagina e ' +
+      'copia i suoi due file in <code>switch/gears-nx/</code>, sostituendo quelli vecchi. Contiene il nuovo programma e il suo <code>gears.toml</code> (le impostazioni tornano a quelle predefinite); shader e salvataggi già sulla console restano come sono.</p><h3>Cosa sono gli shader?</h3><p>Piccoli programmi per la GPU. ' +
       'Questa pagina li crea dai file del tuo gioco e li compila per la Switch mentre crea il pacchetto, quindi il primo ' +
       'avvio li carica soltanto.</p><h3>Dove sono le impostazioni?</h3><p>Il gioco scrive ' +
       '<code>switch/gears-nx/gears.toml</code> al primo avvio.</p>' +
@@ -1134,15 +1128,13 @@ const TEXTS = {
     step2: '2. 패키지 만들기',
     step2First: '게임을 처음 설치한다면 다음을 사용하세요:',
     create: 'gears-nx.zip 만들기',
-    step2Update:
-      '게임이 이미 설치되어 있고 업데이트만 하려면(게임, 셰이더, 파이프라인 목록; 세이브 데이터와 설정은 그대로 유지됩니다) ' +
-      '다음을 사용하세요:',
+    step2Update: '게임이 이미 설치되어 있고 업데이트만 하려면(게임 프로그램과 gears.toml; 셰이더와 세이브 데이터는 그대로 유지됩니다) 다음을 사용하세요:',
     createUpdate: 'gears-nx-update.zip 만들기',
-    step2Needs: '둘 다 1단계에서 선택한 디스크와 타이틀 업데이트가 필요합니다: 셰이더를 거기서 만들기 때문입니다.',
+    step2Needs: '둘 다 1단계에서 고른 디스크와 타이틀 업데이트가 필요합니다. 전체 패키지는 이것으로 셰이더를 만들고, 업데이트는 확인만 하므로 몇 초면 끝납니다.',
     step3: '3. Switch에 복사하기',
     step3Extract:
       '다운로드한 <code>.zip</code>을 <strong>SD 카드의 루트</strong>에 압축 해제하세요: ' +
-      '<code>switch/gears-nx/</code>가 만들어집니다. 업데이트할 때는 기존 파일을 덮어쓰게 하세요.',
+      '<code>switch/gears-nx/</code>가 만들어집니다. 업데이트할 때는 업데이트 zip의 두 파일을 이 폴더에 복사하세요.',
     step3Start:
       'HOME 메뉴에서 <strong>Gears Of War</strong> 바로가기로 게임을 시작하세요. 아직 없다면 ' +
       `${SPHAIRA}에서 만드세요: 게임을 찾아 X를 누르고 <strong>바로가기 설치</strong>를 선택한 뒤, ` +
@@ -1205,8 +1197,8 @@ const TEXTS = {
       '브라우저 안에서 패키지를 만듭니다.</p><h3>어떤 판이 작동하나요?</h3><p><strong>타이틀 업데이트 5</strong>를 적용한 ' +
       '<strong>Xbox 360 디스크</strong>만 작동합니다. 페이지가 둘 다 확인하고, 맞지 않는 파일이 있으면 알려 줍니다.</p>' +
       '<h3>업로드되는 것이 있나요?</h3><p>아니요. 파일은 브라우저 안에서만 읽히고 zip은 바로 내 컴퓨터에 저장됩니다.</p>' +
-      '<h3>어떻게 업데이트하나요?</h3><p>이 페이지에서 <code>gears-nx-update.zip</code>을 만들어 기존 파일 위에 압축 해제하세요. ' +
-      '게임 프로그램, 셰이더, 파이프라인 목록이 들어 있으며, 세이브 데이터와 설정은 그대로 유지됩니다.</p>' +
+      '<h3>어떻게 업데이트하나요?</h3><p>이 페이지에서 <code>gears-nx-update.zip</code>을 만들고 두 파일을 SD 카드의 <code>switch/gears-nx/</code>에 복사해 기존 파일을 바꾸세요. ' +
+      '새 프로그램과 <code>gears.toml</code>이 들어 있으며(설정은 기본값으로 돌아갑니다), 콘솔에 있는 셰이더와 세이브 데이터는 그대로 유지됩니다.</p>' +
       '<h3>셰이더가 무엇인가요?</h3><p>GPU를 위한 작은 프로그램입니다. 이 페이지는 내 게임 파일로 셰이더를 만들고 패키지를 만드는 ' +
       '동안 Switch용으로 컴파일하므로, 첫 실행 때는 불러오기만 합니다.</p>' +
       '<h3>설정은 어디에 있나요?</h3><p>게임이 첫 실행 때 <code>switch/gears-nx/gears.toml</code>을 만듭니다.</p>' +
@@ -1305,13 +1297,13 @@ const TEXTS = {
     step2: '2. 製作套件',
     step2First: '第一次安裝遊戲時，請使用：',
     create: '製作 gears-nx.zip',
-    step2Update: '遊戲已安裝、只想更新時（遊戲、著色器和管線清單；存檔和設定保持不變），請使用：',
+    step2Update: '如果遊戲已經安裝，只想更新（遊戲程式和它的 gears.toml；你的著色器和存檔保持不變），請使用：',
     createUpdate: '製作 gears-nx-update.zip',
-    step2Needs: '兩者都需要第 1 步選擇的光碟和遊戲更新：著色器是從它們製作的。',
+    step2Needs: '兩者都需要在步驟 1 選擇的光碟和遊戲更新。完整套件會用它們製作著色器；更新套件只會檢查它們，幾秒鐘就完成。',
     step3: '3. 複製到 Switch',
     step3Extract:
       '將下載的 <code>.zip</code> 解壓到 <strong>SD 卡的根目錄</strong>：會建立 <code>switch/gears-nx/</code>。' +
-      '更新時，讓它取代原有的檔案。',
+      '更新時，把更新 zip 中的兩個檔案複製到這個資料夾。',
     step3Start:
       '在 HOME 選單用 <strong>Gears Of War</strong> 前導程式啟動遊戲。如果還沒有，請在 ' +
       `${SPHAIRA} 中建立：找到遊戲，按 X，選擇<strong>安裝前導程式</strong>，將<strong>地址空間</strong>` +
@@ -1369,8 +1361,7 @@ const TEXTS = {
       '<h3>為什麼需要自己的版本？</h3><p>本頁面不託管也不傳送遊戲的任何部分：它在你的瀏覽器中，用你擁有的版本製作套件。</p>' +
       '<h3>哪個版本可以用？</h3><p>只有搭配<strong>遊戲更新 5</strong> 的 <strong>Xbox 360 光碟</strong>。頁面會檢查兩者，' +
       '如果有檔案不對會告訴你。</p><h3>會上傳任何東西嗎？</h3><p>不會。你的檔案只在瀏覽器中讀取，zip 會直接儲存到你的電腦。</p>' +
-      '<h3>如何更新？</h3><p>在本頁面製作 <code>gears-nx-update.zip</code>，並解壓覆蓋舊的檔案。其中包含遊戲程式、著色器和管線清單：' +
-      '你的存檔和設定保持不變。</p><h3>什麼是著色器？</h3><p>給 GPU 用的小程式。本頁面從你自己的遊戲檔案製作著色器，' +
+      '<h3>如何更新？</h3><p>在本頁面製作 <code>gears-nx-update.zip</code>，然後把其中的兩個檔案複製到 SD 卡的 <code>switch/gears-nx/</code>，取代舊的檔案。其中包含新的程式和它的 <code>gears.toml</code>（設定會回到預設值）；主機上已有的著色器和存檔保持不變。</p><h3>什麼是著色器？</h3><p>給 GPU 用的小程式。本頁面從你自己的遊戲檔案製作著色器，' +
       '並在製作套件時為 Switch 編譯，所以第一次啟動時只需載入。</p>' +
       '<h3>設定在哪裡？</h3><p>遊戲第一次啟動時會寫入 <code>switch/gears-nx/gears.toml</code>。</p>' +
       `<h3>想把 Xbox 360 遊戲移植到 Nintendo Switch 嗎？</h3><p>使用${link(PROMPT_PORT, '這個提示詞')}。</p>` +

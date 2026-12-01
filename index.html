@@ -19,6 +19,8 @@
       --bad: #ef5f4f; --line: rgba(255, 255, 255, .09);
       --gap: clamp(6px, .8vh, 14px); --pad: clamp(8px, 1.1vh, 18px); --edge: clamp(8px, 1.6vh, 28px);
       --title: "CGF Locust Resistance", Impact, "Arial Narrow", ui-sans-serif, system-ui, sans-serif; }
+    /* the Spanish pages' third row (the region): the same page in the same height, with less air between the parts */
+    body.region-row { --gap: clamp(4px, .45vh, 10px); --pad: clamp(6px, .75vh, 14px); --edge: clamp(6px, 1.1vh, 22px); }
     * { box-sizing: border-box; }
     /* Korean breaks lines between words (at the spaces), never inside one */
     :lang(ko) { word-break: keep-all; }
@@ -131,7 +133,8 @@
     .disc.good .state { color: var(--good); }
     .disc.bad .state { color: var(--bad); }
     .disc .actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-    .disc .actions label.button { margin: 0; padding: .4em .9em; font-size: .95rem; }
+    .disc .actions label.button, .disc .actions button { margin: 0; padding: .4em .9em; font-size: .95rem; }
+    .disc .actions button[aria-pressed="true"] { background: #a8441c; border-color: #c95a2a; }
     @media (max-width: 700px) { .disc { flex-wrap: wrap; } .disc .info { flex-basis: calc(100% - 42px); }
       .disc .actions { flex: 1 1 100%; min-width: 0; justify-content: flex-start; padding-left: 42px; } }
     @media (max-width: 420px) { .disc .actions { padding-left: 0; } }
@@ -297,6 +300,19 @@
         <input id="update" type="file">
         <input id="update-folder" type="file" webkitdirectory>
       </div>
+      <!-- 2026-12-01, the user: Spain's or Latin America's Spanish, only on the Spanish pages; the full package's
+           gears.toml comes set to it (game_region) -->
+      <div class="disc good" id="region-row" hidden>
+        <div class="mark" aria-hidden="true">3</div>
+        <div class="info">
+          <div class="name" data-i18n="regionName">Region</div>
+          <div class="state"></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="region" data-region="65535" data-i18n="regionSpain" aria-pressed="false">Spain</button>
+          <button type="button" class="region" data-region="255" data-i18n="regionLatam" aria-pressed="false">Latin America</button>
+        </div>
+      </div>
     </div>
     <p class="note" data-i18n-html="ownCopy"></p>
   </section>
@@ -431,6 +447,6 @@
   </footer>
 </main>
 <!-- ?v=: a new name when app.js or the texts change, so a browser never keeps an old copy (raise it with them) -->
-<script type="module" src="./app.js?v=21"></script>
+<script type="module" src="./app.js?v=26"></script>
 </body>
 </html>

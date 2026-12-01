@@ -118,6 +118,7 @@ self.onmessage = async ({ data }) => {
       fetchRelease, tools, sink,
       compile: data.compile !== false,
       updateOnly: !!data.updateOnly,
+      settings: data.settings || null,
       events: {
         log: (text) => postMessage({ type: 'log', text }),
         progress: (fraction) => postMessage({ type: 'progress', fraction }),

@@ -8,8 +8,8 @@
 import { listXiso } from './lib/xiso.js';
 import { checkGameFiles, describeProblems, optionalPaths } from './lib/game_check.js';
 import { checkUpdate, updateFromPackage } from './lib/update.js';
-import { FLAGS } from './ui/flags.js?v=21';
-import { LANGUAGES, formatSize, getLanguage, preferredLanguage, setLanguage, t } from './ui/i18n.js?v=21'; // ?v=: raise it when the texts change (index.html says why)
+import { FLAGS } from './ui/flags.js?v=26';
+import { LANGUAGES, formatSize, getLanguage, preferredLanguage, setLanguage, t } from './ui/i18n.js?v=26'; // ?v=: raise it when the texts change (index.html says why)
 
 const $ = (id) => document.getElementById(id);
 const folderInput = $('folder'), isoInput = $('iso');
@@ -154,6 +154,30 @@ function setButtons() {
   const ready = !busy && entries && (!needsUpdate || update);
   create.disabled = !ready;
   createUpdate.disabled = !ready;
+}
+
+// ---- the third row (2026-12-01, the user): Spain's or Latin America's Spanish, only on the Spanish pages. Until the
+// player picks one, the page's own (Mexico's page: Latin America). The full package's gears.toml comes set to it.
+let region = null;  // '65535' (Spain) or '255' (Latin America), as game_region takes it
+const spanishPage = () => getLanguage() === 'es' || getLanguage() === 'es-MX';
+const chosenRegion = () => region ?? (getLanguage() === 'es-MX' ? '255' : '65535');
+
+function renderRegion() {
+  const row = $('region-row');
+  row.hidden = !spanishPage();
+  document.body.classList.toggle('region-row', spanishPage());  // index.html: less air, so the page still fits
+  const value = chosenRegion();
+  for (const button of row.querySelectorAll('button.region')) {
+    button.setAttribute('aria-pressed', String(button.dataset.region === value));
+  }
+  row.querySelector('.state').innerHTML = t('regionChosen', { region: t(value === '255' ? 'regionLatam' : 'regionSpain') });
+}
+
+for (const button of document.querySelectorAll('#region-row button.region')) {
+  button.addEventListener('click', () => {
+    region = button.dataset.region;
+    renderRegion();
+  });
 }
 
 game.then((g) => {
@@ -364,8 +388,10 @@ async function makePackage(full) {
     log(t('error', { message: event.message }), true);
     finish();
   };
-  worker.postMessage({ entries, dlc: [], update: update || [], compile: true, updateOnly: !full, port: channel.port1 },
-                     [channel.port1]);
+  // both packages' gears.toml: the NRO's own, with the region on the Spanish pages
+  const settings = spanishPage() ? { game_region: chosenRegion() } : {};
+  worker.postMessage({ entries, dlc: [], update: update || [], compile: true, updateOnly: !full, settings,
+                       port: channel.port1 }, [channel.port1]);
 }
 
 create.addEventListener('click', () => makePackage(true));
@@ -387,6 +413,7 @@ function applyLanguage(code) {
   }
   renderRow('game');
   renderRow('update');
+  renderRegion();
 }
 
 for (const { code, name, flag } of LANGUAGES) {

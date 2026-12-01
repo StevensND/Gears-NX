@@ -104,6 +104,10 @@ def main():
     ap.add_argument('--file', action='append', default=[])
     ap.add_argument('--update', default=None, help='the title update, extracted (default.xexp and its data files)')
     ap.add_argument('--append', action='store_true', help='add this build to the manifest (another edition of the game)')
+    # gears-nx-installer (2026-12-01): the update package leaves the shaders out (the console keeps its own) unless this
+    # build changes them: a new shader chain or shader_common.h, or a pipeline list the old DKSH cache cannot serve
+    ap.add_argument('--update-shaders', action='store_true',
+                    help='the update package makes the shaders again (this version changes them)')
     a = ap.parse_args()
     game_cfg = json.load(open(os.path.join(HERE, 'game.json'), encoding='utf-8'))
     image = open(a.image or os.path.join(a.port, 'out', 'renut_image.bin'), 'rb').read()
@@ -116,6 +120,8 @@ def main():
     nro = open(a.nro, 'rb').read()
     shutil.copyfile(a.nro, os.path.join(REL, game_cfg['nro']))
     build['nro_sha256'] = sha256(nro)
+    if a.update_shaders:
+        build['update_shaders'] = True
     # 2026-11-18: the game's files, which the page checks the player's copy against (tools/game_files.py)
     from game_files import game_files
     build['game_files'] = game_files(a.game, game_cfg.get('skip', []))
