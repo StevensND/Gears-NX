@@ -1194,11 +1194,11 @@ if(REXGLUE_PLATFORM_SWITCH)
     if(EXISTS "${RENUT_ICON}")
         set(RENUT_ICON_ARG ICON "${RENUT_ICON}")
     endif()
-    # gears-nx (2026-11-20, the user's request): Gears Of War by StevensND, version 1.0.0.
+    # gears-nx (2026-11-20, the user's request): Gears Of War by StevensND; 1.0.1 since 2026-12-01.
     rexglue_switch_add_nro(renut
         NAME "${RENUT_GAME_NAME}"  # port 193: set once, above
         AUTHOR "StevensND"
-        VERSION "1.0.0"
+        VERSION "1.0.1"
         ${RENUT_ICON_ARG})
 endif()
 
