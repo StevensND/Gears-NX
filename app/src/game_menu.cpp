@@ -389,6 +389,10 @@ std::vector<Setting> MakeSettings(const std::string& file) {
   for (int i = 0; i < kMenuLanguages; ++i)
     languages.push_back(Q(kMenuLanguageNames[i], kMenuLanguageKeys[i]));
   add(T_LANGUAGE, "language", true, languages, 0, Tr(H_LANGUAGE));
+  // gears-nx (2026-12-01, the user): Spain's or Latin America's Spanish, right under Language (game_region; the SDK
+  // answers it only while the language is Spanish).
+  add(T_REGION, "game_region", true, {C(Tr(C_SPAIN), "65535", "65535"), C(Tr(C_LATAM), "255", "255")}, 0,
+      Tr(H_REGION));
   add(T_FRAMERATE, "frame_cap", false, {Q("30 fps", "30"), Q("60 fps", "60"), Q(Tr(C_OFF), "Off")}, 0,
       Tr(H_FRAMERATE));
   add(T_HANDHELD, "banjo_renut_render_height_handheld", false,

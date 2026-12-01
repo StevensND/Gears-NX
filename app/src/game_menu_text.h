@@ -20,6 +20,8 @@ enum MenuText : int {
   A_UNLOCKED_OF, A_UNLOCKED, A_NONE, A_NOT_LOADED,
   // rr6-nx (2026-11-22): each mode's dynamic resolution switch (T_HANDHELD / T_DOCKED are the fixed resolutions now)
   T_DYN_HANDHELD, T_DYN_DOCKED, H_DYN_HANDHELD, H_DYN_DOCKED,
+  // gears-nx (2026-12-01): the Region row under Language (spanish_region), only for Spanish
+  T_REGION, H_REGION, C_SPAIN, C_LATAM,
   kMenuTextCount
 };
 
@@ -80,6 +82,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "handheld resolution.",
         "On: the 3D image on the TV goes between %d and %d lines, lower while the GPU is busy. Off: the fixed docked "
         "resolution.",
+        "Region",
+        "Only for Spanish: the game's Spanish from Spain or from Latin America (voices and text). Other languages are not affected.",
+        "Spain", "Latin America",
     },
     {  // French
         "Paramètres", "Succès", "Commandes J%d",
@@ -128,6 +133,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Désactivé : la résolution portable fixe.",
         "Activé : l'image 3D sur la TV varie entre %d et %d lignes, plus bas quand le GPU est chargé. Désactivé : la "
         "résolution TV fixe.",
+        "Région",
+        "Espagnol uniquement : l'espagnol d'Espagne ou d'Amérique latine (voix et textes). Les autres langues ne changent pas.",
+        "Espagne", "Amérique latine",
     },
     {  // German
         "Einstellungen", "Erfolge", "Steuerung S%d",
@@ -177,6 +185,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Aus: die feste Handheld-Auflösung.",
         "An: das 3D-Bild am Fernseher zwischen %d und %d Zeilen, niedriger, solange die GPU ausgelastet ist. Aus: die "
         "feste TV-Auflösung.",
+        "Region",
+        "Nur für Spanisch: das Spanisch aus Spanien oder aus Lateinamerika (Stimmen und Texte). Andere Sprachen ändern sich nicht.",
+        "Spanien", "Lateinamerika",
     },
     {  // Italian
         "Impostazioni", "Obiettivi", "Comandi G%d",
@@ -226,6 +237,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "risoluzione portatile fissa.",
         "Sì: l'immagine 3D sulla TV va da %d a %d linee, più bassa quando la GPU è impegnata. No: la risoluzione TV "
         "fissa.",
+        "Regione",
+        "Solo per lo spagnolo: lo spagnolo di Spagna o dell'America Latina (voci e testi). Le altre lingue non cambiano.",
+        "Spagna", "America Latina",
     },
     {  // Spanish
         "Ajustes", "Logros", "Controles J%d",
@@ -274,6 +288,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "resolución portátil fija.",
         "Sí: la imagen 3D en la TV va de %d a %d líneas, más baja mientras la GPU está ocupada. No: la resolución TV "
         "fija.",
+        "Región",
+        "Solo para el español: el español de España o el de Latinoamérica (voces y textos). No afecta a los demás idiomas.",
+        "España", "Latinoamérica",
     },
     {  // Polish
         "Ustawienia", "Osiągnięcia", "Sterowanie G%d",
@@ -321,6 +338,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "rozdzielczość przenośna.",
         "Wł.: obraz 3D na telewizorze od %d do %d linii, niższy, gdy GPU jest obciążone. Wył.: stała rozdzielczość "
         "TV.",
+        "Region",
+        "Tylko dla hiszpańskiego: hiszpański z Hiszpanii lub z Ameryki Łacińskiej (głosy i teksty). Inne języki się nie zmieniają.",
+        "Hiszpania", "Ameryka Łacińska",
     },
     {  // Russian
         "Настройки", "Достижения", "Управление И%d",
@@ -368,6 +388,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "разрешение (портативный).",
         "Вкл.: 3D-изображение на телевизоре от %d до %d строк, ниже, пока GPU загружен. Выкл.: фиксированное "
         "разрешение (ТВ).",
+        "Регион",
+        "Только для испанского: испанский Испании или Латинской Америки (голоса и тексты). Другие языки не меняются.",
+        "Испания", "Латинская Америка",
     },
     {  // Portuguese
         "Configurações", "Conquistas", "Controles J%d",
@@ -416,6 +439,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Sim: a imagem 3D no modo portátil vai de %d a %d linhas, menor enquanto a GPU está ocupada. Não: a resolução "
         "portátil fixa.",
         "Sim: a imagem 3D na TV vai de %d a %d linhas, menor enquanto a GPU está ocupada. Não: a resolução TV fixa.",
+        "Região",
+        "Só para o espanhol: o espanhol da Espanha ou da América Latina (vozes e textos). Os outros idiomas não mudam.",
+        "Espanha", "América Latina",
     },
     {  // Japanese
         "設定", "実績", "P%d 操作",
@@ -456,6 +482,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "TVモード動的解像度",
         "オン：携帯モードの3D画像は%dから%dラインの間で変わり、GPUが忙しいときは低くなります。オフ：携帯モード固定解像度。",
         "オン：TVの3D画像は%dから%dラインの間で変わり、GPUが忙しいときは低くなります。オフ：TVモード固定解像度。",
+        "地域",
+        "スペイン語のみ：スペインまたはラテンアメリカのスペイン語（音声と文字）。ほかの言語は変わりません。",
+        "スペイン", "ラテンアメリカ",
     },
     {  // Korean
         "설정", "도전 과제", "P%d 조작",
@@ -496,6 +525,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "TV 모드 동적 해상도",
         "켬: 휴대 모드의 3D 화면이 %d~%d 라인 사이에서 바뀌며, GPU가 바쁠 때 낮아집니다. 끔: 휴대 모드 고정 해상도.",
         "켬: TV의 3D 화면이 %d~%d 라인 사이에서 바뀌며, GPU가 바쁠 때 낮아집니다. 끔: TV 모드 고정 해상도.",
+        "지역",
+        "스페인어 전용: 스페인 또는 라틴 아메리카의 스페인어(음성과 텍스트). 다른 언어는 바뀌지 않습니다.",
+        "스페인", "라틴 아메리카",
     },
     {  // Chinese (Simplified)
         "设置", "成就", "P%d 操作",
@@ -533,6 +565,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "电视模式动态分辨率",
         "开：掌机模式下 3D 画面在 %d 到 %d 行之间变化，GPU 繁忙时降低。关：掌机模式固定分辨率。",
         "开：电视上 3D 画面在 %d 到 %d 行之间变化，GPU 繁忙时降低。关：电视模式固定分辨率。",
+        "地区",
+        "仅限西班牙语：西班牙或拉丁美洲的西班牙语（语音和文字）。其他语言不受影响。",
+        "西班牙", "拉丁美洲",
     },
     {  // Chinese (Traditional)
         "設定", "成就", "P%d 操作",
@@ -570,6 +605,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "電視模式動態解析度",
         "開：掌上模式下 3D 畫面在 %d 到 %d 行之間變化，GPU 繁忙時降低。關：掌上模式固定解析度。",
         "開：電視上 3D 畫面在 %d 到 %d 行之間變化，GPU 繁忙時降低。關：電視模式固定解析度。",
+        "地區",
+        "僅限西班牙語：西班牙或拉丁美洲的西班牙語（語音與文字）。其他語言不受影響。",
+        "西班牙", "拉丁美洲",
     },
 };
 

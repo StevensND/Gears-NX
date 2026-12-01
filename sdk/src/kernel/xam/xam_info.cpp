@@ -217,8 +217,27 @@ u32 XGetAVPack_entry() {
   return 6;
 }
 
+// gears-nx (2026-12-01, the user: Latin American Spanish): the console's game region, as XGetGameRegion answers it.
+// Gears of War's language extension (sub_82473xxx, after GConfig's [Engine.Engine] bSupportIberianLatamSpanish, TRUE
+// in its Coalesced.ini) is ESM (Latin American Spanish) for Spanish when the region is North America
+// ((region & 0xFF00) == 0) and ESN (Spain's) for any other. 0xFFFF (the default) is the old answer: Spain's.
+REXCVAR_DEFINE_UINT32(game_region, 0xFFFF, "Kernel",
+                      "The console's game region (XGetGameRegion): 255 (0x00FF) North America, 766 (0x02FE) Europe, "
+                      "257 (0x0101) Japan; 65535 (0xFFFF, the default) as before. Only while the game's language is "
+                      "Spanish (Gears of War: 255 Latin American Spanish, 65535 Spain's). Read at start")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+// gears-nx (2026-12-01, the user: the menu's Region row under Language, "Spain" or "Latin America", "make sure it only
+// affects Spanish and does not harm the rest"): game_region is only answered while the game's language is Spanish;
+// any other language gets 0xFFFF, the old answer, whatever the key says.
 uint32_t xeXGetGameRegion() {
-  return 0xFFFFu;
+  static const uint32_t region = [] {
+    if (rex::system::EffectiveLanguage() != 5)  // XLanguage: Spanish
+      return 0xFFFFu;
+    const uint32_t r = REXCVAR_GET(game_region) & 0xFFFFu;
+    REXLOG_INFO("game_region: 0x{:04X} (Spanish: {})", r, (r & 0xFF00u) == 0 ? "Latin America's" : "Spain's");
+    return r;
+  }();
+  return region;
 }
 
 u32 XGetGameRegion_entry() {
