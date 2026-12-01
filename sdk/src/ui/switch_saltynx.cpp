@@ -31,6 +31,13 @@
 
 #include <cstdio>
 
+// Port 395 (Gears-NX, StevensND/Gears-NX 1.0.0): see SavedMode. This file is in the start-up target (no cvars there:
+// it runs before them), so the switch is a define: -DREX_REVERSENX_SAVED_MODE=0 builds the old behaviour (the system
+// decides at every start until the player picks a mode). A player who saved no mode in ReverseNX-RT gets that anyway.
+#ifndef REX_REVERSENX_SAVED_MODE
+#define REX_REVERSENX_SAVED_MODE 1
+#endif
+
 /*
  * This object is compiled separately (rexglue_switch_startup) and has no fmt, so no cvars and no
  * REXLOG: warnings go to stderr, which on the console ends up in rex_stderr.log.
@@ -224,16 +231,13 @@ BlockFps* AdoptFps(BlockFps* block) {
 }
 
 /*
- * The mode saved with "Save current settings" in the ReverseNX-RT overlay: -1 none (the system decides),
- * 0 handheld, 1 docked.
- *
- * The overlay only writes that file; reading it at boot is the job of the plugin SaltyNX injects into the
- * game, and it is never injected into us. Without this the block started at "system decides" on every boot,
- * so the game came up docked in the dock even with "Fake Handheld" saved.
- *
- * File (ReverseNX-RT Overlay/source/main.cpp, writeSave): sdmc:/SaltySD/plugins/ReverseNX-RT/<program ID
- * %016lX>.dat, 8 bytes: "NXRT", version (2), isDocked, handheld resolution, docked resolution. No file means
- * the system decides (the overlay deletes it when saving in that state). Read once per boot.
+ * Port 395 (Gears-NX, 2026-11-27): the mode saved with "Save current settings" in the ReverseNX-RT overlay: -1 none
+ * (the system decides), 0 handheld, 1 docked. The overlay only writes that file; reading it at boot is the job of the
+ * plugin SaltyNX injects into the game, which is never injected into us: without this every boot started at "the
+ * system decides", so the game came up docked in the dock even with "Fake Handheld" saved.
+ * File (ReverseNX-RT Overlay/source/main.cpp, writeSave): sdmc:/SaltySD/plugins/ReverseNX-RT/<program ID %016lX>.dat,
+ * 8 bytes: "NXRT", version (2), isDocked, handheld resolution, docked resolution. No file (or anything else): the
+ * system decides, as before. Read once a boot.
  */
 constexpr int kSavedUnread = -2;
 std::atomic<int> g_saved_mode{kSavedUnread};
@@ -245,15 +249,14 @@ int SavedMode() {
   }
   mode = -1;
   u64 title = 0;
-  if (R_SUCCEEDED(svcGetInfo(&title, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0))) {
+  if (REX_REVERSENX_SAVED_MODE && R_SUCCEEDED(svcGetInfo(&title, InfoType_ProgramId, CUR_PROCESS_HANDLE, 0))) {
     char path[64];
-    std::snprintf(path, sizeof(path), "sdmc:/SaltySD/plugins/ReverseNX-RT/%016llX.dat",
-                  (unsigned long long)title);
+    std::snprintf(path, sizeof(path), "sdmc:/SaltySD/plugins/ReverseNX-RT/%016llX.dat", (unsigned long long)title);
     if (FILE* file = std::fopen(path, "rb")) {
       uint8_t data[8] = {};
       const size_t read = std::fread(data, 1, sizeof(data), file);
       std::fclose(file);
-      if (read >= 6 && std::memcmp(data, "NXRT", 4) == 0 && data[4] >= 1) {
+      if (read >= 6 && std::memcmp(data, "NXRT", 4) == 0 && data[4] >= 1 && data[5] <= 1) {
         mode = data[5] ? 1 : 0;
         std::fprintf(stderr, "[saltynx] Reverse-NX saved mode: %s (%s)\n", mode ? "docked" : "handheld", path);
       }
@@ -267,7 +270,7 @@ BlockReverseNx* AdoptReverse(BlockReverseNx* reverse) {
   if (reverse && reverse != g_cleaned_reverse) {
     std::memset(reverse, 0, sizeof(*reverse));
     reverse->magic = kMagicReverseNx;
-    const int saved = SavedMode();
+    const int saved = SavedMode();  // port 395: the overlay's saved mode, if any
     reverse->by_default = saved < 0;  // the system decides until the player says otherwise
     reverse->in_base = saved > 0;
     g_cleaned_reverse = reverse;
@@ -880,7 +883,7 @@ void Enable(bool enabled) { g_enabled.store(enabled ? 1 : 0, std::memory_order_r
 bool BaseMode(bool real) {
   BlockReverseNx* reverse = g_reverse.load(std::memory_order_acquire);
   if (!reverse) {
-    // The block may not be there yet when the window opens; the saved mode already applies.
+    // Port 395: the block may not be there yet when the window opens; the saved mode already applies.
     const int saved = SavedMode();
     return saved < 0 ? real : saved > 0;
   }

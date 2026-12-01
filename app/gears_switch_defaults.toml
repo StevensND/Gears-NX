@@ -24,6 +24,9 @@ renut_format_7e3_rg11b10 = true
 # gears-nx (2026-11-20): only controller 1 signed in. Gears' single-player campaign refuses to start with a second
 # profile ("Too many sessions"), which a guest for every further controller (sys-botbase's too) made.
 xam_guest_signin = false
+# gears-nx (2026-12-01, B17): the same for tekken6-nx's every-controller sign-in (users 1-3 as user 0's profile): with a
+# second controller connected the campaign showed "Too many sessions" (the user's console test).
+xam_all_users_signed_in = false
 log_level = "off"
 log_file_writer = false
 switch_software_keyboard = true

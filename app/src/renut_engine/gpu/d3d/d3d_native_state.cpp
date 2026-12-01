@@ -9,6 +9,7 @@
  * packets, which N&B's D3D writes into the ring, are left out.
  */
 #include "renut_engine/gpu/d3d/d3d_native.h"
+#include <rex/latched_switch.h>  // port 459
 #include "renut_engine/gpu/ssasr_host50.h"  // ssasr-nx (2026-11-26, batch 4)
 #include "renut_engine/gpu/host_batch.h"  // blur-nx (2026-11-18, the Renut host batch: the census's #35)
 
@@ -1148,7 +1149,8 @@ void TagResourceFence(Device device, u32 resource, bool read_fence) {
   } else {
     // asura-nx (asura_renut_set_texture_null_clears_fetch): SetTexture(NULL) clears the fetch constant's type
     // (invalid), so the slot reads as unbound.
-    static const bool clears_fetch = REXCVAR_QUERY(bool, asura_renut_set_texture_null_clears_fetch);
+    static std::atomic<int8_t> clears_fetch_latch{0};  // port 459: latched without a guard
+    const bool clears_fetch = ::rex::LatchedFlag(clears_fetch_latch, [&] { return bool(REXCVAR_QUERY(bool, asura_renut_set_texture_null_clears_fetch)); });
     if (clears_fetch) [[unlikely]] {
       device.SetW(Fetch(sampler, 0), device.W(Fetch(sampler, 0)) & ~3u);
       device.Dirty(kPendingFetch, FetchBit(sampler));

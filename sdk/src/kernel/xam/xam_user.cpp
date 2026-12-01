@@ -89,6 +89,23 @@ REXCVAR_DEFINE_BOOL(xam_guest_profiles, false, "Kernel",
                     "their own (named Player 2 to Player 4, no guest flag), for a game that takes no guest as a "
                     "player (ilomilo's multiplayer). Off (the default): guests of the profile (Name(1), the console's "
                     "guest flag)");
+// gears-nx (2026-12-01, from tekken6-nx 6b29114e): users 1-3 always signed in, so any controller can play. The guest
+// user of a controller is its player number, and only user 0 used to be signed in: on a Switch Lite with an external
+// pad, or a Switch with the Joy-Cons attached and a second controller, that controller was player 2 with no profile, and
+// Gears, which listens to the signed-in player's controller only, ignored it (Tekken 6 looped on "the gamer profile has
+// changed"). Two forms:
+//   xam_all_users_signed_in = true, xam_guest_profiles = false (the default): users 1-3 answer as user 0's profile (the
+//     same name, XUID and sign-in state, no guest flag; their profile writes go to user 0's), so the save is the same
+//     whichever controller is used, as in tekken6-nx.
+//   xam_all_users_signed_in = true, xam_guest_profiles = true: users 1-3 are local profiles of their own ("Player 2" to
+//     "Player 4", their own XUIDs, no guest flag), for split-screen co-op, which wants a second profile distinct from
+//     the first.
+// false: as before (only user 0, and the guests xam_guest_signin signs in).
+REXCVAR_DEFINE_BOOL(xam_all_users_signed_in, true, "Kernel",
+                    "Users 1-3 always signed in (any controller can play): as user 0's profile, or with "
+                    "xam_guest_profiles as profiles of their own (Player 2-4, for split-screen co-op). false: only "
+                    "user 0 and xam_guest_signin's guests, as before. Read at start")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
 // blur-nx (2026-11-18, the user: "language (set it to system language by default)"): the player's setting by name. A
 // game without the language shows its own fallback (Blur, like Beautiful Katamari, English), as on an Xbox 360 set to it.
 REXCVAR_DEFINE_STRING(language, "System", "Kernel",
@@ -185,17 +202,33 @@ namespace {
 // sponsor; it has no profile settings and no content of its own.
 std::atomic<uint32_t> g_guests{0};
 
-bool IsGuest(uint32_t user_index) {
-  return user_index >= 1 && user_index < 4 && ((g_guests.load(std::memory_order_relaxed) >> user_index) & 1);
+// gears-nx (xam_all_users_signed_in): users 1-3 signed in whatever the sign-in screen did.
+bool AllUsersSignedIn() {
+  static const bool on = REXCVAR_GET(xam_all_users_signed_in);
+  return on;
 }
 
-// The profile's XUID with the guest number in bits 54 and 55 (distinct from the profile's and from each other).
+// gears-nx (xam_all_users_signed_in without xam_guest_profiles): users 1-3 are user 0's profile itself.
+bool SharesProfile(uint32_t user_index) {
+  return user_index >= 1 && user_index < 4 && AllUsersSignedIn() && !REXCVAR_GET(xam_guest_profiles);
+}
+
+bool IsGuest(uint32_t user_index) {
+  return user_index >= 1 && user_index < 4 &&
+         (AllUsersSignedIn() || ((g_guests.load(std::memory_order_relaxed) >> user_index) & 1));
+}
+
+// The profile's XUID with the guest number in bits 54 and 55 (distinct from the profile's and from each other); the
+// profile's own with xam_all_users_signed_in alone.
 uint64_t GuestXuid(uint32_t user_index) {
+  if (SharesProfile(user_index)) return REX_KERNEL_STATE()->user_profile()->xuid();
   return REX_KERNEL_STATE()->user_profile()->xuid() ^ (uint64_t(user_index) << 54);
 }
 
-// "Name(1)", as the console names guests; at most 15 characters. ilomilo-nx (xam_guest_profiles): "Player 2".
+// "Name(1)", as the console names guests; at most 15 characters. ilomilo-nx (xam_guest_profiles): "Player 2". The
+// profile's own name with xam_all_users_signed_in alone.
 std::string GuestName(uint32_t user_index) {
+  if (SharesProfile(user_index)) return REX_KERNEL_STATE()->user_profile()->name();
   if (REXCVAR_GET(xam_guest_profiles)) return "Player " + std::to_string(user_index + 1);
   std::string name = REX_KERNEL_STATE()->user_profile()->name();
   if (name.size() > 12) name.resize(12);
@@ -326,7 +359,9 @@ u32 XamUserGetSigninState_entry(u32 user_index) {
       signin_state = user_profile->signin_state();
     } else {
       AutoSignInGuests();  // hexic2-nx: xam_guest_signin_on_connect
-      if (IsGuest(user_index)) {
+      if (SharesProfile(user_index)) {
+        signin_state = REX_KERNEL_STATE()->user_profile()->signin_state();  // gears-nx: user 0's profile
+      } else if (IsGuest(user_index)) {
         signin_state = 1;  // signed in locally
       }
     }
@@ -364,9 +399,10 @@ i32 XamUserGetSigninInfo_entry(u32 user_index, u32 flags, ppc_ptr_t<X_USER_SIGNI
   if (user_index >= 1 && user_index < 4) AutoSignInGuests();  // ilomilo-nx: its per-frame sign-in poll
   if (IsGuest(user_index)) {
     info->xuid = GuestXuid(user_index);
-    const bool profile = REXCVAR_GET(xam_guest_profiles);  // ilomilo-nx: a local profile of its own, not a guest
+    // ilomilo-nx: a local profile of its own, not a guest; gears-nx: or user 0's profile itself
+    const bool profile = REXCVAR_GET(xam_guest_profiles) || SharesProfile(user_index);
     info->unk08 = profile ? 0 : 2;  // dwInfoFlags: XUSER_INFO_FLAG_GUEST
-    info->signin_state = 1;
+    info->signin_state = SharesProfile(user_index) ? REX_KERNEL_STATE()->user_profile()->signin_state() : 1u;
     info->unk10 = profile ? 0 : static_cast<uint32_t>(user_index);  // dwGuestNumber
     info->unk14 = 0;                                  // dwSponsorUserIndex
     rex::string::copy_truncating(info->name, GuestName(user_index), rex::countof(info->name));
@@ -607,7 +643,7 @@ u32 XamUserWriteProfileSettings_entry(u32 title_id, u32 user_index, u32 setting_
     return X_ERROR_INVALID_PARAMETER;
   }
 
-  if (user_index) {
+  if (user_index && !SharesProfile(user_index)) {  // gears-nx: a user sharing user 0's profile writes it
     // Only support user 0. ilomilo-nx (xam_guest_profiles): players 2 to 4 are profiles of their own, so their writes
     // succeed (not kept: only player 1's profile is stored).
     const X_RESULT result =
@@ -751,7 +787,7 @@ u32 XamUserContentRestrictionGetFlags_entry(u32 user_index, mapped_u32 out_flags
 
 u32 XamUserContentRestrictionGetRating_entry(u32 user_index, u32 unk1, mapped_u32 out_unk2,
                                              mapped_u32 out_unk3) {
-  if (user_index) {
+  if (user_index && !IsGuest(user_index)) {  // gears-nx: and the users xam_all_users_signed_in signs in
     return X_ERROR_NO_SUCH_USER;
   }
 
@@ -782,7 +818,7 @@ u32 XamUserGetMembershipTier_entry(u32 user_index) {
   if (user_index >= 4) {
     return X_ERROR_INVALID_PARAMETER;
   }
-  if (user_index) {
+  if (user_index && !IsGuest(user_index)) {  // gears-nx: and the users xam_all_users_signed_in signs in
     return X_ERROR_NO_SUCH_USER;
   }
   return 6 /* 6 appears to be Gold */;
@@ -796,7 +832,7 @@ u32 XamUserAreUsersFriends_entry(u32 user_index, u32 unk1, u32 unk2, mapped_u32 
   if (user_index >= 4) {
     result = X_ERROR_INVALID_PARAMETER;
   } else {
-    if (user_index == 0) {
+    if (user_index == 0 || SharesProfile(user_index)) {  // gears-nx: user 0's profile shared
       const auto& user_profile = REX_KERNEL_STATE()->user_profile();
       if (user_profile->signin_state() == 0) {
         result = X_ERROR_NOT_LOGGED_ON;

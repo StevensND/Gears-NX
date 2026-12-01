@@ -323,8 +323,10 @@ float renutPWLGammaToLinear(float gamma)
 {
     gamma = saturate(gamma);
     const bool high = gamma >= 96.0 / 255.0;
-    // gears-nx (2026-11-20): the literals float (f): select() of literals alone is double in DXC, fp64 in every gamma
-    // fetch (1/32 rate on these GPUs; and on the PC's NVIDIA driver the lightmaps' channels came out in the millions).
+    // Port 416 (gears-nx's of 2026-11-20): the literals float (f). select() of literals alone is double in DXC: fp64 in
+    // every gamma fetch (a small fraction of the float rate on Maxwell and the PC's GPUs). The same results: 192.0f /
+    // 255.0f and 64.0f / 255.0f are the first floats at or above the double thresholds, so a float gamma compares the
+    // same way; the scales and offsets are powers of two.
     const float scale = select(high, select(gamma >= 192.0f / 255.0f, 8.0f / 1024.0f, 4.0f / 1024.0f),
                                select(gamma >= 64.0f / 255.0f, 2.0f / 1024.0f, 1.0f / 1024.0f));
     const float offset = select(high, select(gamma >= 192.0f / 255.0f, -1024.0f, -256.0f),
@@ -368,7 +370,7 @@ float renutTextureScale(uint resourceDescriptorIndex)
 {
     const uint code = (resourceDescriptorIndex >> RENUT_RESOLUTION_SCALE_SHIFT) & 7u;
     // banjo-nx: select(), not a chain of ?: (a branch each; the code is the descriptor's, known only at run time).
-    return select(code == 1u, 2.0f / 3.0f,  // gears-nx (2026-11-20): float literals (not fp64)
+    return select(code == 1u, 2.0f / 3.0f,  // port 416: float literals (2/3 and 4/3 round to the same floats)
            select(code == 2u, 1.5f,
            select(code == 3u, 2.0f,
            select(code == 4u, 3.0f,
@@ -661,6 +663,16 @@ float4 tfetchStackedLevel(uint resourceDescriptorIndex, uint samplerDescriptorIn
         coords.weight);
 }
 
+// Port 417 (sleeping-dogs-nx's Xenos LOD rules): the computed LOD plus a bias, for stacked, 3D and cube fetches too.
+float4 tfetchStackedBias(uint resourceDescriptorIndex, uint samplerDescriptorIndex, float3 texCoord, float3 offset, float bias)
+{
+    Texture2DArray<float4> texture = getStackedTexture(resourceDescriptorIndex);
+    SamplerState samplerState = g_SamplerDescriptorHeap[samplerDescriptorIndex];
+    StackedCoords coords = getStackedCoords(resourceDescriptorIndex, texCoord, offset);
+    return lerp(texture.SampleBias(samplerState, coords.coord0, bias), texture.SampleBias(samplerState, coords.coord1, bias),
+        coords.weight);
+}
+
 // 3D fetches with the instruction's texel offset (Xenos applies it natively).
 float4 tfetch3D(uint resourceDescriptorIndex, uint samplerDescriptorIndex, float3 texCoord, float3 offset)
 {
@@ -678,6 +690,15 @@ float4 tfetch3DLevel(uint resourceDescriptorIndex, uint samplerDescriptorIndex, 
             resourceDescriptorIndex, samplerDescriptorIndex);
     return renutSigns(getTexture3D(resourceDescriptorIndex).SampleLevel(g_SamplerDescriptorHeap[samplerDescriptorIndex],
         texCoord + offset / getTexture3DSize(resourceDescriptorIndex), lod), resourceDescriptorIndex, samplerDescriptorIndex);
+}
+
+float4 tfetch3DBias(uint resourceDescriptorIndex, uint samplerDescriptorIndex, float3 texCoord, float3 offset, float bias)
+{
+    if (isStackedTexture(resourceDescriptorIndex))
+        return renutSigns(tfetchStackedBias(resourceDescriptorIndex, samplerDescriptorIndex, texCoord, offset, bias),
+            resourceDescriptorIndex, samplerDescriptorIndex);
+    return renutSigns(getTexture3D(resourceDescriptorIndex).SampleBias(g_SamplerDescriptorHeap[samplerDescriptorIndex],
+        texCoord + offset / getTexture3DSize(resourceDescriptorIndex), bias), resourceDescriptorIndex, samplerDescriptorIndex);
 }
 
 // Fetches with denormalized coordinates (texCoordDenorm) address texels; sample with UVs instead.
@@ -730,6 +751,12 @@ float4 tfetchCubeLevel(uint resourceDescriptorIndex, uint samplerDescriptorIndex
         cubeMapData.cubeMapDirections[texCoord.z], lod), resourceDescriptorIndex, samplerDescriptorIndex);
 }
 
+float4 tfetchCubeBias(uint resourceDescriptorIndex, uint samplerDescriptorIndex, float3 texCoord, inout CubeMapData cubeMapData, float bias)
+{
+    return renutSigns(g_TextureCubeDescriptorHeap[renutDescriptor(resourceDescriptorIndex)].SampleBias(g_SamplerDescriptorHeap[samplerDescriptorIndex],
+        cubeMapData.cubeMapDirections[texCoord.z], bias), resourceDescriptorIndex, samplerDescriptorIndex);
+}
+
 // Xenos rcpf / rsqf: infinities become 0 rather than clamping to FLT_MAX.
 // banjo-nx: select(), not ?: (HLSL 2021 short-circuits ?:, which DXC writes as a branch).
 float rcpf(float value)
@@ -777,7 +804,7 @@ bool banjoAlphaFailsEarlyRt(float alpha, uint func, float reference)
 // horizontal neighbour), then of that pair along y.
 void banjoEarlyAlphaQuad(bool fails)
 {
-    const float f = select(fails, 1.0f, 0.0f);  // gears-nx: float literals (not fp64)
+    const float f = select(fails, 1.0f, 0.0f);  // port 416: float literals
     const float dx = ddx_fine(f);
     const float pair = select(and(f == 1.0, dx == 0.0), 1.0f, 0.0f);
     const float dy = ddy_fine(pair);

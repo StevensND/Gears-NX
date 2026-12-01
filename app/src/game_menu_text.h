@@ -22,6 +22,9 @@ enum MenuText : int {
   T_DYN_HANDHELD, T_DYN_DOCKED, H_DYN_HANDHELD, H_DYN_DOCKED,
   // gears-nx (2026-12-01): the Region row under Language (spanish_region), only for Spanish
   T_REGION, H_REGION, C_SPAIN, C_LATAM,
+  // ssasr-nx (2026-11-28, the user: "an option in the games config in game menu to adjust the gamma"):
+  // ssasr_brightness
+  T_BRIGHTNESS, H_BRIGHTNESS,
   kMenuTextCount
 };
 
@@ -85,6 +88,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Region",
         "Only for Spanish: the game's Spanish from Spain or from Latin America (voices and text). Other languages are not affected.",
         "Spain", "Latin America",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Brightness",
+        "Darkens (below 0) or brightens (above 0) the picture's midtones; black and white stay as they are. 0: the game's own look. Applied at once.",
     },
     {  // French
         "Paramètres", "Succès", "Commandes J%d",
@@ -136,6 +142,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Région",
         "Espagnol uniquement : l'espagnol d'Espagne ou d'Amérique latine (voix et textes). Les autres langues ne changent pas.",
         "Espagne", "Amérique latine",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Luminosité",
+        "Assombrit (sous 0) ou éclaircit (au-dessus de 0) les tons moyens de l'image ; le noir et le blanc ne changent pas. 0 : l'aspect d'origine du jeu. Appliqué immédiatement.",
     },
     {  // German
         "Einstellungen", "Erfolge", "Steuerung S%d",
@@ -188,6 +197,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Region",
         "Nur für Spanisch: das Spanisch aus Spanien oder aus Lateinamerika (Stimmen und Texte). Andere Sprachen ändern sich nicht.",
         "Spanien", "Lateinamerika",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Helligkeit",
+        "Dunkelt die Mitteltöne des Bildes ab (unter 0) oder hellt sie auf (über 0); Schwarz und Weiß bleiben unverändert. 0: das Originalbild des Spiels. Wird sofort übernommen.",
     },
     {  // Italian
         "Impostazioni", "Obiettivi", "Comandi G%d",
@@ -240,6 +252,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Regione",
         "Solo per lo spagnolo: lo spagnolo di Spagna o dell'America Latina (voci e testi). Le altre lingue non cambiano.",
         "Spagna", "America Latina",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Luminosità",
+        "Scurisce (sotto 0) o schiarisce (sopra 0) i toni medi dell'immagine; il nero e il bianco restano invariati. 0: l'aspetto originale del gioco. Applicato subito.",
     },
     {  // Spanish
         "Ajustes", "Logros", "Controles J%d",
@@ -291,6 +306,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Región",
         "Solo para el español: el español de España o el de Latinoamérica (voces y textos). No afecta a los demás idiomas.",
         "España", "Latinoamérica",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Brillo",
+        "Oscurece (por debajo de 0) o aclara (por encima de 0) los tonos medios de la imagen; el negro y el blanco no cambian. 0: el aspecto original del juego. Se aplica al instante.",
     },
     {  // Polish
         "Ustawienia", "Osiągnięcia", "Sterowanie G%d",
@@ -341,6 +359,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Region",
         "Tylko dla hiszpańskiego: hiszpański z Hiszpanii lub z Ameryki Łacińskiej (głosy i teksty). Inne języki się nie zmieniają.",
         "Hiszpania", "Ameryka Łacińska",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Jasność",
+        "Przyciemnia (poniżej 0) lub rozjaśnia (powyżej 0) półtony obrazu; czerń i biel pozostają bez zmian. 0: oryginalny wygląd gry. Stosowane od razu.",
     },
     {  // Russian
         "Настройки", "Достижения", "Управление И%d",
@@ -391,6 +412,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Регион",
         "Только для испанского: испанский Испании или Латинской Америки (голоса и тексты). Другие языки не меняются.",
         "Испания", "Латинская Америка",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Яркость",
+        "Затемняет (ниже 0) или осветляет (выше 0) средние тона изображения; чёрный и белый не меняются. 0 — исходный вид игры. Применяется сразу.",
     },
     {  // Portuguese
         "Configurações", "Conquistas", "Controles J%d",
@@ -442,6 +466,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Região",
         "Só para o espanhol: o espanhol da Espanha ou da América Latina (vozes e textos). Os outros idiomas não mudam.",
         "Espanha", "América Latina",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "Brilho",
+        "Escurece (abaixo de 0) ou clareia (acima de 0) os tons médios da imagem; o preto e o branco não mudam. 0: o visual original do jogo. Aplicado na hora.",
     },
     {  // Japanese
         "設定", "実績", "P%d 操作",
@@ -485,6 +512,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "地域",
         "スペイン語のみ：スペインまたはラテンアメリカのスペイン語（音声と文字）。ほかの言語は変わりません。",
         "スペイン", "ラテンアメリカ",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "明るさ",
+        "画像の中間調を暗く（0未満）または明るく（0より上）します。黒と白は変わりません。0：ゲーム本来の見た目。すぐに反映されます。",
     },
     {  // Korean
         "설정", "도전 과제", "P%d 조작",
@@ -528,6 +558,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "지역",
         "스페인어 전용: 스페인 또는 라틴 아메리카의 스페인어(음성과 텍스트). 다른 언어는 바뀌지 않습니다.",
         "스페인", "라틴 아메리카",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "밝기",
+        "화면의 중간 톤을 어둡게(0 미만) 또는 밝게(0 초과) 합니다. 검은색과 흰색은 그대로입니다. 0: 게임 원래의 화면. 바로 적용됩니다.",
     },
     {  // Chinese (Simplified)
         "设置", "成就", "P%d 操作",
@@ -568,6 +601,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "地区",
         "仅限西班牙语：西班牙或拉丁美洲的西班牙语（语音和文字）。其他语言不受影响。",
         "西班牙", "拉丁美洲",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "亮度",
+        "调暗（低于 0）或调亮（高于 0）画面的中间色调；黑色和白色保持不变。0：游戏原本的画面。立即生效。",
     },
     {  // Chinese (Traditional)
         "設定", "成就", "P%d 操作",
@@ -608,6 +644,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "地區",
         "僅限西班牙語：西班牙或拉丁美洲的西班牙語（語音與文字）。其他語言不受影響。",
         "西班牙", "拉丁美洲",
+        // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
+        "亮度",
+        "調暗（低於 0）或調亮（高於 0）畫面的中間色調；黑色和白色保持不變。0：遊戲原本的畫面。立即生效。",
     },
 };
 

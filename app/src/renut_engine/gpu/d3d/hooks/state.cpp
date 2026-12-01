@@ -9,6 +9,7 @@
  */
 #include <rex/cvar.h>
 #include "renut_engine/gpu/ssasr_host50.h"  // ssasr-nx (2026-11-26, batch 4)
+#include <rex/latched_switch.h>  // port 459
 #include <cstring>
 
 #include <rex/hook.h>
@@ -263,7 +264,8 @@ void D3DDevice_EndIndexedVertices_hook(u32 device) {
     d.SetW(native::off::Ring, d.W(d3d::kDeviceOffsetVerticesRingEnd));  // katamari-nx: 0x3484->0x3474
   // dmc_devil-nx (dmc_end_vertices_flush): the draw's data is complete here; queued now rather than at the device's
   // next hook (the same bytes: the game writes a Begin*Vertices draw's data only between Begin and End).
-  static const bool flush = REXCVAR_GET(dmc_end_vertices_flush);
+  static std::atomic<int8_t> flush_latch{0};  // port 459: latched without a guard
+  const bool flush = ::rex::LatchedFlag(flush_latch, [&] { return bool(REXCVAR_GET(dmc_end_vertices_flush)); });
   if (flush && d)
     FlushDeferredVertices(device);
 }
@@ -328,7 +330,8 @@ void D3DDevice_SetVertexDeclaration_hook(u32 device, u32 declaration) {
 
 // void D3DDevice_SetViewport(D3DDevice*, const D3DVIEWPORT9*) [0x821F2090]
 void D3DDevice_SetViewport_hook(u32 device, u32 viewport) {
-  static const bool vplog = REXCVAR_GET(katamari_diag_viewport_log_s) > 0;
+  static std::atomic<int8_t> vplog_latch{0};  // port 459: latched without a guard
+  const bool vplog = ::rex::LatchedFlag(vplog_latch, [&] { return bool(REXCVAR_GET(katamari_diag_viewport_log_s) > 0); });
   const auto *v = vplog ? GuestPtr<const be_u32>(viewport) : nullptr;
   if (v && ViewportLogOn(u32(v[2]) <= 300 || u32(v[3]) <= 300)) [[unlikely]] {
       RGPU_INFO("[vplog] SetViewport(struct {:08X}): {} {} {} {} z {} {}", viewport, u32(v[0]), u32(v[1]), u32(v[2]),
@@ -344,7 +347,8 @@ void D3DDevice_SetViewport_hook(u32 device, u32 viewport) {
 //     float MinZ, float MaxZ) [0x821F2110]
 void D3D_SetViewport_hook(u32 device, float x, float y, float width, float height, float min_z,
                           float max_z) {
-  static const bool vplog = REXCVAR_GET(katamari_diag_viewport_log_s) > 0;
+  static std::atomic<int8_t> vplog_latch{0};  // port 459: latched without a guard
+  const bool vplog = ::rex::LatchedFlag(vplog_latch, [&] { return bool(REXCVAR_GET(katamari_diag_viewport_log_s) > 0); });
   if (vplog && ViewportLogOn(width <= 300.0f || height <= 300.0f)) [[unlikely]] {
     RGPU_INFO("[vplog] D3D::SetViewport(floats): {} {} {} {} z {} {}", x, y, width, height, min_z, max_z);
     native::SetViewport(native::DeviceAt(device), x, y, width, height, min_z, max_z);
@@ -358,7 +362,8 @@ void D3D_SetViewport_hook(u32 device, float x, float y, float width, float heigh
 void D3DDevice_SetScissorRect_hook(u32 device, mapped_u32 rect) {
   if (!rect)
     return;
-  static const bool vplog = REXCVAR_GET(katamari_diag_viewport_log_s) > 0;
+  static std::atomic<int8_t> vplog_latch{0};  // port 459: latched without a guard
+  const bool vplog = ::rex::LatchedFlag(vplog_latch, [&] { return bool(REXCVAR_GET(katamari_diag_viewport_log_s) > 0); });
   const bool log = vplog && ViewportLogOn(!(u32(rect[0]) == 0 && u32(rect[1]) == 0 &&
                                             ((u32(rect[2]) == 65535 && u32(rect[3]) == 65535) ||
                                              (u32(rect[2]) == 1280 && u32(rect[3]) == 720))));
