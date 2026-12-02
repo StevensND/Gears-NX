@@ -147,6 +147,10 @@ bool DebugOverlayOpen();
 
 namespace rex::input::nx {
 
+// gears-nx (2026-12-02, per-player gyro): the controller slot each guest player plays with (0 the handheld, N npad
+// NoN; -1 none), as OnDevicesAssigned last set it, so a port can read that player's own motion sensor.
+std::atomic<int> g_guest_player_slot[4] = {-1, -1, -1, -1};
+
 namespace {
 
 constexpr int16_t kThumbThreshold = 0x4E00;
@@ -1178,6 +1182,7 @@ void SwitchInputDriver::EnumerateDevices(std::vector<DeviceInfo>& out) {
 
 void SwitchInputDriver::OnDevicesAssigned(const std::vector<DeviceInfo>& devices) {
   std::lock_guard<std::mutex> lock(mutex_);
+  int player_slot[4] = {-1, -1, -1, -1};
   for (size_t i = 0; i < kSlotCount; ++i) {
     auto& slot = slots_[i];
     if (!slot) continue;
@@ -1190,8 +1195,10 @@ void SwitchInputDriver::OnDevicesAssigned(const std::vector<DeviceInfo>& devices
     if (assigned) {
       REXLOG_INFO("controller: {} ({}) is player {}", assigned->name,
                   i == 0 ? std::string("handheld") : "No" + std::to_string(i), ordinal + 1);
+      if (ordinal < 4 && player_slot[ordinal] < 0) player_slot[ordinal] = int(i);
     }
   }
+  for (int p = 0; p < 4; ++p) g_guest_player_slot[p].store(player_slot[p], std::memory_order_relaxed);
 }
 
 X_RESULT SwitchInputDriver::GetDeviceState(DeviceId id, X_INPUT_STATE* out_state) {

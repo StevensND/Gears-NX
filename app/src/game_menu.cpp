@@ -425,6 +425,9 @@ std::vector<Setting> MakeSettings(const std::string& file) {
       steps.push_back(C(b > 0 ? "+" + std::to_string(b) : std::to_string(b), std::to_string(b), std::to_string(b)));
     add(T_BRIGHTNESS, "ssasr_brightness", false, std::move(steps), 5, Tr(H_BRIGHTNESS));  // 0
   }
+  // gears-nx (2026-12-01, players of 1.0.0: the gyro turned the view the wrong way horizontally for them): the gyro's
+  // horizontal turn reversed (gears_gyro.cpp reads it at every poll, so it applies at once). Off by default.
+  add(T_GYRO_INVERT_X, "gears_gyro_invert_x", false, on_off(), 1, Tr(H_GYRO_INVERT_X));
   add(T_RUMBLE, "input_rumble", false, on_off(), 0, Tr(H_RUMBLE), /*always_in_file=*/false);
   add(T_SMAA, "banjo_renut_smaa", false, on_off(), 0, Tr(H_SMAA));
   // katamari-nx (2026-11-24, the user: "Make sure 4xmsaa is on by default"): Katamari's default is 4x (its toml and

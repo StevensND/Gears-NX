@@ -25,6 +25,8 @@ enum MenuText : int {
   // ssasr-nx (2026-11-28, the user: "an option in the games config in game menu to adjust the gamma"):
   // ssasr_brightness
   T_BRIGHTNESS, H_BRIGHTNESS,
+  // gears-nx (2026-12-01, players: the gyro's horizontal turn the wrong way for them): gears_gyro_invert_x
+  T_GYRO_INVERT_X, H_GYRO_INVERT_X,
   kMenuTextCount
 };
 
@@ -91,6 +93,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Brightness",
         "Darkens (below 0) or brightens (above 0) the picture's midtones; black and white stay as they are. 0: the game's own look. Applied at once.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Gyro: invert horizontal",
+        "Reverses the gyro's left-right turn. Turn it on if the view turns the wrong way.",
     },
     {  // French
         "Paramètres", "Succès", "Commandes J%d",
@@ -145,6 +150,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Luminosité",
         "Assombrit (sous 0) ou éclaircit (au-dessus de 0) les tons moyens de l'image ; le noir et le blanc ne changent pas. 0 : l'aspect d'origine du jeu. Appliqué immédiatement.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Gyroscope : inverser l'horizontal",
+        "Inverse la rotation gauche-droite du gyroscope. Activez-le si la vue tourne dans le mauvais sens.",
     },
     {  // German
         "Einstellungen", "Erfolge", "Steuerung S%d",
@@ -200,6 +208,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Helligkeit",
         "Dunkelt die Mitteltöne des Bildes ab (unter 0) oder hellt sie auf (über 0); Schwarz und Weiß bleiben unverändert. 0: das Originalbild des Spiels. Wird sofort übernommen.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Gyro: horizontal umkehren",
+        "Kehrt die Links-Rechts-Drehung des Gyros um. Schalte es ein, wenn sich die Sicht in die falsche Richtung dreht.",
     },
     {  // Italian
         "Impostazioni", "Obiettivi", "Comandi G%d",
@@ -255,6 +266,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Luminosità",
         "Scurisce (sotto 0) o schiarisce (sopra 0) i toni medi dell'immagine; il nero e il bianco restano invariati. 0: l'aspetto originale del gioco. Applicato subito.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Giroscopio: inverti orizzontale",
+        "Inverte la rotazione sinistra-destra del giroscopio. Attivalo se la visuale gira nel verso sbagliato.",
     },
     {  // Spanish
         "Ajustes", "Logros", "Controles J%d",
@@ -309,6 +323,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Brillo",
         "Oscurece (por debajo de 0) o aclara (por encima de 0) los tonos medios de la imagen; el negro y el blanco no cambian. 0: el aspecto original del juego. Se aplica al instante.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Giroscopio: invertir horizontal",
+        "Invierte el giro izquierda-derecha del giroscopio. Actívalo si la vista gira hacia el lado contrario.",
     },
     {  // Polish
         "Ustawienia", "Osiągnięcia", "Sterowanie G%d",
@@ -362,6 +379,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Jasność",
         "Przyciemnia (poniżej 0) lub rozjaśnia (powyżej 0) półtony obrazu; czerń i biel pozostają bez zmian. 0: oryginalny wygląd gry. Stosowane od razu.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Żyroskop: odwróć poziom",
+        "Odwraca obrót żyroskopu w lewo i w prawo. Włącz, jeśli widok obraca się w złą stronę.",
     },
     {  // Russian
         "Настройки", "Достижения", "Управление И%d",
@@ -415,6 +435,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Яркость",
         "Затемняет (ниже 0) или осветляет (выше 0) средние тона изображения; чёрный и белый не меняются. 0 — исходный вид игры. Применяется сразу.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Гироскоп: инверсия по горизонтали",
+        "Меняет направление поворота гироскопа влево-вправо. Включите, если камера поворачивается не в ту сторону.",
     },
     {  // Portuguese
         "Configurações", "Conquistas", "Controles J%d",
@@ -469,6 +492,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "Brilho",
         "Escurece (abaixo de 0) ou clareia (acima de 0) os tons médios da imagem; o preto e o branco não mudam. 0: o visual original do jogo. Aplicado na hora.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "Giroscópio: inverter horizontal",
+        "Inverte o giro esquerda-direita do giroscópio. Ative se a visão girar para o lado errado.",
     },
     {  // Japanese
         "設定", "実績", "P%d 操作",
@@ -515,6 +541,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "明るさ",
         "画像の中間調を暗く（0未満）または明るく（0より上）します。黒と白は変わりません。0：ゲーム本来の見た目。すぐに反映されます。",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "ジャイロ: 左右反転",
+        "ジャイロの左右の回転を反転します。視点が逆に回る場合はオンにしてください。",
     },
     {  // Korean
         "설정", "도전 과제", "P%d 조작",
@@ -561,6 +590,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "밝기",
         "화면의 중간 톤을 어둡게(0 미만) 또는 밝게(0 초과) 합니다. 검은색과 흰색은 그대로입니다. 0: 게임 원래의 화면. 바로 적용됩니다.",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "자이로: 좌우 반전",
+        "자이로의 좌우 회전을 반대로 합니다. 시점이 반대로 돌면 켜세요.",
     },
     {  // Chinese (Simplified)
         "设置", "成就", "P%d 操作",
@@ -604,6 +636,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "亮度",
         "调暗（低于 0）或调亮（高于 0）画面的中间色调；黑色和白色保持不变。0：游戏原本的画面。立即生效。",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "陀螺仪：水平反转",
+        "反转陀螺仪的左右转向。视角转向相反时请开启。",
     },
     {  // Chinese (Traditional)
         "設定", "成就", "P%d 操作",
@@ -647,6 +682,9 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         // ssasr-nx (2026-11-28): T_BRIGHTNESS, H_BRIGHTNESS
         "亮度",
         "調暗（低於 0）或調亮（高於 0）畫面的中間色調；黑色和白色保持不變。0：遊戲原本的畫面。立即生效。",
+        // gears-nx (2026-12-01): T_GYRO_INVERT_X, H_GYRO_INVERT_X
+        "陀螺儀：水平反轉",
+        "反轉陀螺儀的左右轉向。視角轉向相反時請開啟。",
     },
 };
 

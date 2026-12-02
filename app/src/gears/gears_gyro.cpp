@@ -8,9 +8,10 @@
 // controller of WorldInfo's list (+804, linked by +428) with the vtable 0x820AC758, whose +0xDC moved 22,000 a second
 // of the stick held right and +0xD8 up and down with the stick; the others (AI) have 0x8209BF78.
 //
-// When: after each XamInputGetState of player 1 (the SDK's g_after_input_state), on the game's input thread, so the
-// write never races the game's own update of the rotation. The motion: libnx's six-axis sensor of the controller in
-// use (the console in handheld, the Pro Controller, the right Joy-Con of a pair, a single Joy-Con), its accumulated
+// When: after each XamInputGetState of each player (the SDK's g_after_input_state), on the game's input thread, so the
+// write never races the game's own update of the rotation; in split-screen each player's own controller turns that
+// player's own view (2026-12-02). The motion: libnx's six-axis sensor of the player's controller (the console in
+// handheld, the Pro Controller, the right Joy-Con of a pair, a single Joy-Con), its accumulated
 // angles (revolutions) since the last call: the horizontal turn about the real vertical (the accelerometer's gravity),
 // so the console can be held upright or tilted; the vertical one about the controller's own left-right axis.
 #include <switch.h>
@@ -103,6 +104,25 @@ uint32_t FindPlayerController(uint8_t *base) {
   return 0;
 }
 
+// gears-nx (2026-12-02, the user's split-screen check: player 1's gyro turned player 2's view): the local
+// PlayerController of guest player `user`. UE3 puts each new controller at the head of the list, so the local ones come
+// newest first: player 2's (spawned after player 1's, or when it joins) before player 1's. Player N is the Nth from the
+// end.
+uint32_t FindPlayerController(uint8_t *base, uint32_t user) {
+  const uint32_t world = gears::probes::CurrentWorld();
+  if (world == 0) return 0;
+  uint32_t info = Follow(base, world, 80);
+  if (info) info = Follow(base, info, 60);
+  if (info) info = Follow(base, info, 0);
+  if (!info) return 0;
+  uint32_t local[4], found = 0, count = 0;
+  for (uint32_t c = Follow(base, info, 804); c != 0 && count < 64; c = Follow(base, c, 428), count++)
+    if (Follow(base, c, 0) == kPlayerControllerVtable && found < 4) local[found++] = c;
+  if (user >= found) return 0;
+  const uint32_t c = local[found - 1 - user];
+  return Accessible(c + kRotationPitch, 8, true) ? c : 0;
+}
+
 // The sensor of the controller in use, started when it changes.
 struct Sensor {
   HidNpadIdType id{};
@@ -114,40 +134,57 @@ struct Sensor {
   HidVector last_angle{};
   uint64_t last_sample = 0;
 };
-Sensor g_sensor;
+// gears-nx (2026-12-02): one per guest player, each read from that player's own controller.
+Sensor g_sensors[4];
 
-bool PickSensor() {
+}  // namespace
+
+namespace rex::input::nx {
+extern std::atomic<int> g_guest_player_slot[4];  // switch_input_driver.cpp: 0 the handheld, N npad NoN, -1 none
+}
+
+namespace {
+
+bool PickSensor(uint32_t user) {
   struct Choice {
     HidNpadIdType id;
     HidNpadStyleTag style;
     int handles, use;
     float yaw_sign;  // the horizontal turn's sign from this sensor
   };
-  static constexpr Choice kChoices[] = {
-      // gears-nx (2026-11-21): the user's checks: handheld the right way; the right Joy-Con of a detached pair turned
-      // the view the other way (left for right), so the Joy-Cons' horizontal sign is reversed. The Pro Controller is
-      // unchecked (the handheld's sign).
+  // gears-nx (2026-11-21): the user's checks: handheld the right way; the right Joy-Con of a detached pair turned the
+  // view the other way (left for right), so the Joy-Cons' horizontal sign is reversed. 2026-12-01 (players of 1.0.0,
+  // then the user's check): the Pro Controller turned it the other way too (right for left), so reversed.
+  static constexpr Choice kStyles[] = {
       {HidNpadIdType_Handheld, HidNpadStyleTag_NpadHandheld, 1, 0, 1.0f},
-      {HidNpadIdType_No1, HidNpadStyleTag_NpadFullKey, 1, 0, 1.0f},
+      {HidNpadIdType_No1, HidNpadStyleTag_NpadFullKey, 1, 0, -1.0f},
       {HidNpadIdType_No1, HidNpadStyleTag_NpadJoyDual, 2, 1, -1.0f},  // the right Joy-Con
       {HidNpadIdType_No1, HidNpadStyleTag_NpadJoyRight, 1, 0, -1.0f},
       {HidNpadIdType_No1, HidNpadStyleTag_NpadJoyLeft, 1, 0, -1.0f},
   };
-  for (const Choice &c : kChoices) {
+  // The controller this player plays with; player 1 without one assigned yet: the handheld, else No1, as before.
+  const int slot = rex::input::nx::g_guest_player_slot[user].load(std::memory_order_relaxed);
+  if (slot < 0 && user != 0) return false;
+  Sensor &sensor = g_sensors[user];
+  for (const Choice &style : kStyles) {
+    Choice c = style;
+    if (slot > 0 && c.id != HidNpadIdType_Handheld) c.id = HidNpadIdType(HidNpadIdType_No1 + (slot - 1));
+    else if (slot > 0 || (slot == 0 && c.id != HidNpadIdType_Handheld)) continue;
     if (!(hidGetNpadStyleSet(c.id) & c.style)) continue;
-    if (g_sensor.started && g_sensor.id == c.id && g_sensor.style == uint32_t(c.style)) return true;
-    if (g_sensor.started) hidStopSixAxisSensor(g_sensor.handle);
+    if (sensor.started && sensor.id == c.id && sensor.style == uint32_t(c.style)) return true;
+    if (sensor.started) hidStopSixAxisSensor(sensor.handle);
     HidSixAxisSensorHandle handles[2]{};
-    g_sensor = Sensor{};
+    sensor = Sensor{};
     if (R_FAILED(hidGetSixAxisSensorHandles(handles, c.handles, c.id, c.style)) ||
         R_FAILED(hidStartSixAxisSensor(handles[c.use])))
       return false;
-    g_sensor.id = c.id;
-    g_sensor.style = uint32_t(c.style);
-    g_sensor.handle = handles[c.use];
-    g_sensor.yaw_sign = c.yaw_sign;
-    g_sensor.started = true;
-    REXLOG_WARN("[gears gyro] sensor of npad {} style {:X} started", int(c.id), uint32_t(c.style));
+    sensor.id = c.id;
+    sensor.style = uint32_t(c.style);
+    sensor.handle = handles[c.use];
+    sensor.yaw_sign = c.yaw_sign;
+    sensor.started = true;
+    REXLOG_WARN("[gears gyro] player {}: sensor of npad {} style {:X} started", user + 1, int(c.id),
+                uint32_t(c.style));
     return true;
   }
   return false;
@@ -156,9 +193,10 @@ bool PickSensor() {
 float Wrap(float revolutions) { return revolutions - std::round(revolutions); }  // into [-0.5, 0.5]
 
 // The controller's turn since the last call, in revolutions: (horizontal about gravity, vertical about its x axis).
-bool ReadTurn(float &yaw, float &pitch) {
+bool ReadTurn(uint32_t user, float &yaw, float &pitch) {
   yaw = pitch = 0.0f;
-  if (!PickSensor()) return false;
+  if (!PickSensor(user)) return false;
+  Sensor &g_sensor = g_sensors[user];
   HidSixAxisSensorState state{};
   if (hidGetSixAxisSensorStates(g_sensor.handle, &state, 1) == 0) return false;
   if (!g_sensor.have_last || state.sampling_number == g_sensor.last_sample) {
@@ -209,8 +247,9 @@ std::atomic<int> g_gyro_menu_mode{-1};  // -1: the toml's mode; 0 off, 1 on (the
 namespace {
 using gears::probes::g_gyro_menu_mode;
 
+// gears-nx (2026-12-02, split-screen): every guest player's poll, each player's controller turning that player's view.
 void AfterInputState(uint32_t user, void *state_ptr) {
-  if (user != 0) return;
+  if (user >= 4) return;
   static const int32_t test_spin = REXCVAR_GET(gears_gyro_test_spin);
   // gears-nx (2026-11-23): the controller menu's Gyro row (gears_ue3_probe.cpp) overrides the toml's mode once set:
   // off, or on (the toml's mode, "aim" when the toml says "off").
@@ -218,19 +257,20 @@ void AfterInputState(uint32_t user, void *state_ptr) {
   const std::string &toml_mode = REXCVAR_GET(gears_gyro_aiming);
   static const std::string kOff = "off", kAim = "aim";
   const std::string &mode = menu < 0 ? toml_mode : menu == 0 ? kOff : toml_mode == "off" ? kAim : toml_mode;
-  if (mode == "off" && test_spin == 0) return;
+  if (mode == "off" && (test_spin == 0 || user != 0)) return;
   uint8_t *const base = gears::probes::GuestBase();
   if (!base) return;
 
   float yaw_rev = 0.0f, pitch_rev = 0.0f;
-  const bool turned = mode != "off" && ReadTurn(yaw_rev, pitch_rev);  // read every poll, so no turn piles up
+  const bool turned = mode != "off" && ReadTurn(user, yaw_rev, pitch_rev);  // read every poll, so no turn piles up
   const auto *state = static_cast<const uint8_t *>(state_ptr);
   const bool aiming = state[6] != 0;  // X_INPUT_STATE: packet number (4), buttons (2), left trigger (ZL)
-  const uint32_t pc = FindPlayerController(base);
+  const uint32_t pc = FindPlayerController(base, user);
   if (!pc) return;
 
-  static float rest_yaw = 0.0f, rest_pitch = 0.0f;  // the fractions of a unit left over
-  float add_yaw = float(test_spin), add_pitch = 0.0f;
+  static float rests[4][2];  // each player's fractions of a unit left over (yaw, pitch)
+  float &rest_yaw = rests[user][0], &rest_pitch = rests[user][1];
+  float add_yaw = user == 0 ? float(test_spin) : 0.0f, add_pitch = 0.0f;
   if (turned && (mode == "always" || aiming)) {
     const float k = float(REXCVAR_GET(gears_gyro_sensitivity)) * 65536.0f;
     // A turn to the left (counter-clockwise from above, positive about up) turns the view left: yaw down.

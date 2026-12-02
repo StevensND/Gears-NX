@@ -60,8 +60,9 @@ class SharedUntilCoopAssignment final : public DeviceAssignment {
     slots_.OnDevicesChanged(devices);
   }
   /// Shared: user 0 gets every device, and users 1-3 their own slot's too, so the game still sees controller 2 press
-  /// START or Y to join and opens the co-op sign-in screen (B18, users 1-3 not connected: the second controller could
-  /// never sign in). They are not signed in, so the single-player campaign still sees one profile.
+  /// Y to sign in for split-screen (B18, users 1-3 not connected: the second controller could never sign in).
+  /// InputSystem::GetState passes them only that Y while shared. They are not signed in, so the single-player campaign
+  /// still sees one profile.
   void DevicesForUser(uint32_t user_index, std::vector<DeviceId>& out) const override {
     if (per_slot_.load(std::memory_order_acquire) || user_index != 0)
       slots_.DevicesForUser(user_index, out);

@@ -697,6 +697,17 @@ X_RESULT InputSystem::GetState(uint32_t user_index, X_INPUT_STATE* out_state) {
   if (!any) {
     return X_ERROR_DEVICE_NOT_CONNECTED;
   }
+  // gears-nx (2026-12-02, the console test of 1.0.1: START at the title from the second controller made it Gears'
+  // main player, with no profile): while every controller drives player 1, users 1-3 see only their controller's Y
+  // (the press that signs player 2 in for split-screen); START, A and the sticks reach player 1 alone.
+  if (user_index != 0) {
+    auto* coop = dynamic_cast<SharedUntilCoopAssignment*>(assignment_.get());
+    if (coop && !coop->per_slot()) {
+      const uint16_t y = uint16_t(merged.gamepad.buttons) & X_INPUT_GAMEPAD_Y;
+      merged.gamepad = {};
+      merged.gamepad.buttons = y;
+    }
+  }
   if (out_state) {
     *out_state = merged;
   }

@@ -40,14 +40,19 @@ right, its `+0xDC` (Yaw) moved about 22,000 units a second, and `+0xD8` (Pitch) 
 
 ### When it is written
 
-Right after each `XamInputGetState` of player 1 (the SDK's `g_after_input_state` hook), on the game's own input
+Right after each `XamInputGetState` of each player (the SDK's `g_after_input_state` hook), on the game's own input
 thread. That way the write never races the game's own update of the rotation.
+
+In split-screen each player's controller turns that player's own view. UE3 puts each new controller at the head of
+WorldInfo's list, so the local PlayerControllers come newest first: player N's is the Nth from the end. The controller
+each player holds comes from the Switch input driver (`g_guest_player_slot`: the handheld or npad NoN of each guest
+player, set when the input system assigns the devices).
 
 ### The sensor
 
-- libnx's six-axis sensor of the controller in use, in this order: the console in handheld mode, the Pro Controller,
-  the right Joy-Con of a pair, a single Joy-Con. When the controller changes, the old sensor is stopped and the new one
-  started.
+- libnx's six-axis sensor of each player's controller: the console in handheld mode, the Pro Controller, the right
+  Joy-Con of a pair, or a single Joy-Con. Player 1 with no controller assigned yet uses the handheld, else npad No1.
+  When the controller changes, the old sensor is stopped and the new one started.
 - The sensor's **accumulated angles** are read, and the difference since the last reading is used.
 - **Horizontal turn:** about the real vertical, the gravity the accelerometer gives. So the console can be held
   upright or tilted. **Vertical turn:** about the controller's own left-right axis.
@@ -59,6 +64,12 @@ thread. That way the write never races the game's own update of the rotation.
   horizontal sign is the opposite of the console's (commit `d18b92ef`).
 - **Crash on quitting the game:** on quitting, the world is freed while the input poll still runs, and the controller
   list led to an unmapped page. Since then every pointer is checked before it is read (commit `bdef2e28`).
+- **Pro Controller reversed** (players of 1.0.0): the Pro Controller turned the view the other way too, so its
+  horizontal sign is reversed like the Joy-Cons'. The menu's "Gyro: invert horizontal" row reverses it per player's
+  taste.
+- **Split-screen** (the user's check of 1.0.1): player 1's gyro turned player 2's view, and player 2's did nothing.
+  Only player 1's poll read a sensor, and it wrote the first local PlayerController of the list, which is player 2's.
+  Now every player reads their own controller and turns their own view.
 
 ---
 
