@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "builds": [
     {
       "edition": "Xbox 360 disc",
       "xex_sha256": "df1041da72d2b947e3bb2f701a19fde9e84488dc848fea2decd6d43434efe2d1",
       "nro": "gears-nx.nro",
-      "nro_sha256": "9324b1714b35d5326381b94644ed41ab23c9747aecac84f23330541883d51322",
+      "nro_sha256": "432da6c7340a71b7487ab9301745672f275a97081c04a8f48cd7e161016e25de",
       "game_files": {
         "default.xex": 4767744,
         "WarGame/Checkpoints/chapter37.sav": 385,

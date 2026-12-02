@@ -188,7 +188,7 @@ const TEXTS = {
       'installed.</li><li>Whether you play docked or in handheld mode.</li><li>What you were doing just before the problem, ' +
       'and whether it happens again.</li><li>The files in <code>switch/gears-nx/logs/</code>, if there are any.</li>' +
       '<li>A photo or a video, if it is something you can see or hear.</li></ul>',
-    pageNews: '<h3>1.0.0</h3><ul><li>First release: native port of <strong>Gears of War</strong> (Xbox 360, title update 5) to Nintendo Switch.</li><li>This page makes the whole package in your browser, shaders included.</li></ul>',
+    pageNews: '<h3>1.0.1</h3><ul><li>Split-screen co-op: press <strong>Y on the second controller</strong> to sign in player 2. Until then any controller plays player 1.</li><li>Gyro aiming: the Pro Controller\'s left-right turn fixed, a new option to invert it, and in split-screen each player aims with their own controller.</li><li>Latin American Spanish (Region option, under Language).</li><li>Fixes and speed-ups from renut_nx_ultimate_base.</li></ul><h3>1.0.0</h3><ul><li>First release: native port of <strong>Gears of War</strong> (Xbox 360, title update 5) to Nintendo Switch.</li><li>This page makes the whole package in your browser, shaders included.</li></ul>',
     pageMedia: `<p>Screenshots and videos of gears-nx running on the Switch will be here soon. Meanwhile, you can find videos on ${link(YOUTUBE, 'YouTube')}.</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx is a community-made port.</strong> It is built on ${B} (ChanseyIsTheBest), the ${RX} SDK ` +
@@ -362,7 +362,7 @@ const TEXTS = {
       'gears-nx que instalaste.</li><li>Si juegas en el dock o en modo portátil.</li><li>Qué estabas haciendo justo antes ' +
       'del problema, y si vuelve a pasar.</li><li>Los archivos de <code>switch/gears-nx/logs/</code>, si los hay.</li>' +
       '<li>Una foto o un vídeo, si es algo que se ve o se oye.</li></ul>',
-    pageNews: '<h3>1.0.0</h3><ul><li>Primera versión: port nativo de <strong>Gears of War</strong> (Xbox 360, title update 5) a Nintendo Switch.</li><li>Esta página crea el paquete completo en tu navegador, shaders incluidos.</li></ul>',
+    pageNews: '<h3>1.0.1</h3><ul><li>Cooperativo a pantalla partida: pulsa <strong>Y en el segundo mando</strong> para conectar al jugador 2. Hasta entonces, cualquier mando maneja al jugador 1.</li><li>Giroscopio: corregido el giro izquierda-derecha con el mando Pro, opción nueva para invertirlo y, a pantalla partida, cada jugador apunta con su propio mando.</li><li>Español latino (opción Región, bajo Idioma).</li><li>Correcciones y mejoras de rendimiento de renut_nx_ultimate_base.</li></ul><h3>1.0.0</h3><ul><li>Primera versión: port nativo de <strong>Gears of War</strong> (Xbox 360, title update 5) a Nintendo Switch.</li><li>Esta página crea el paquete completo en tu navegador, shaders incluidos.</li></ul>',
     pageMedia: `<p>Pronto habrá aquí capturas y vídeos de gears-nx en la Switch. Mientras tanto, puedes ver vídeos en ${link(YOUTUBE, 'YouTube')}.</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx es un port hecho por la comunidad.</strong> Se basa en ${B} (ChanseyIsTheBest), el SDK ${RX} ` +
@@ -536,7 +536,7 @@ const TEXTS = {
       'gears-nx que instalaste.</li><li>Si juegas en el dock o en modo portátil.</li><li>Qué estabas haciendo justo antes ' +
       'del problema, y si vuelve a pasar.</li><li>Los archivos de <code>switch/gears-nx/logs/</code>, si los hay.</li>' +
       '<li>Una foto o un video, si es algo que se ve o se oye.</li></ul>',
-    pageNews: '<h3>1.0.0</h3><ul><li>Primera versión: port nativo de <strong>Gears of War</strong> (Xbox 360, title update 5) a Nintendo Switch.</li><li>Esta página crea el paquete completo en tu navegador, shaders incluidos.</li></ul>',
+    pageNews: '<h3>1.0.1</h3><ul><li>Cooperativo a pantalla partida: pulsa <strong>Y en el segundo mando</strong> para conectar al jugador 2. Hasta entonces, cualquier mando maneja al jugador 1.</li><li>Giroscopio: corregido el giro izquierda-derecha con el mando Pro, opción nueva para invertirlo y, a pantalla partida, cada jugador apunta con su propio mando.</li><li>Español latino (opción Región, bajo Idioma).</li><li>Correcciones y mejoras de rendimiento de renut_nx_ultimate_base.</li></ul><h3>1.0.0</h3><ul><li>Primera versión: port nativo de <strong>Gears of War</strong> (Xbox 360, title update 5) a Nintendo Switch.</li><li>Esta página crea el paquete completo en tu navegador, shaders incluidos.</li></ul>',
     pageMedia: `<p>Pronto habrá aquí capturas y videos de gears-nx en la Switch. Mientras tanto, puedes ver videos en ${link(YOUTUBE, 'YouTube')}.</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx es un port hecho por la comunidad.</strong> Se basa en ${B} (ChanseyIsTheBest), el SDK ${RX} ` +
@@ -707,7 +707,7 @@ const TEXTS = {
       'de gears-nx installée.</li><li>Si vous jouez sur le dock ou en mode portable.</li><li>Ce que vous faisiez juste ' +
       'avant le problème, et s\'il se reproduit.</li><li>Les fichiers de <code>switch/gears-nx/logs/</code>, s\'il y en a.</li>' +
       '<li>Une photo ou une vidéo, si c\'est quelque chose qui se voit ou s\'entend.</li></ul>',
-    pageNews: `<h3>1.0.0</h3><ul><li>Première version${NB}: portage natif de <strong>Gears of War</strong> (Xbox 360, title update 5) sur Nintendo Switch.</li><li>Cette page crée le paquet complet dans votre navigateur, shaders compris.</li></ul>`,
+    pageNews: `<h3>1.0.1</h3><ul><li>Coopération en écran partagé : appuyez sur <strong>Y sur la deuxième manette</strong> pour connecter le joueur 2. Jusque-là, n'importe quelle manette contrôle le joueur 1.</li><li>Visée au gyroscope : rotation gauche-droite corrigée avec la manette Pro, nouvelle option pour l'inverser, et en écran partagé chaque joueur vise avec sa propre manette.</li><li>Espagnol d'Amérique latine (option Région, sous Langue).</li><li>Corrections et optimisations de renut_nx_ultimate_base.</li></ul><h3>1.0.0</h3><ul><li>Première version${NB}: portage natif de <strong>Gears of War</strong> (Xbox 360, title update 5) sur Nintendo Switch.</li><li>Cette page crée le paquet complet dans votre navigateur, shaders compris.</li></ul>`,
     pageMedia: `<p>Des captures et des vidéos de gears-nx sur Switch arriveront bientôt. En attendant, vous trouverez des vidéos sur ${link(YOUTUBE, 'YouTube')}.</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx est un portage fait par la communauté.</strong> Il repose sur ${B} (ChanseyIsTheBest), le ` +
@@ -879,7 +879,7 @@ const TEXTS = {
       'Version von gears-nx.</li><li>Ob du im Dock oder im Handheld-Modus spielst.</li><li>Was du kurz vor dem Problem ' +
       'gemacht hast und ob es wieder passiert.</li><li>Die Dateien in <code>switch/gears-nx/logs/</code>, falls vorhanden.</li>' +
       '<li>Ein Foto oder ein Video, wenn man es sehen oder hören kann.</li></ul>',
-    pageNews: '<h3>1.0.0</h3><ul><li>Erste Version: nativer Port von <strong>Gears of War</strong> (Xbox 360, Title Update 5) für die Nintendo Switch.</li><li>Diese Seite erstellt das ganze Paket in deinem Browser, Shader inklusive.</li></ul>',
+    pageNews: '<h3>1.0.1</h3><ul><li>Splitscreen-Koop: Drücke <strong>Y auf dem zweiten Controller</strong>, um Spieler 2 anzumelden. Bis dahin steuert jeder Controller Spieler 1.</li><li>Gyro-Zielen: Links-Rechts-Drehung mit dem Pro Controller korrigiert, neue Option zum Umkehren, und im Splitscreen zielt jeder Spieler mit seinem eigenen Controller.</li><li>Lateinamerikanisches Spanisch (Option Region, unter Sprache).</li><li>Korrekturen und Beschleunigungen aus renut_nx_ultimate_base.</li></ul><h3>1.0.0</h3><ul><li>Erste Version: nativer Port von <strong>Gears of War</strong> (Xbox 360, Title Update 5) für die Nintendo Switch.</li><li>Diese Seite erstellt das ganze Paket in deinem Browser, Shader inklusive.</li></ul>',
     pageMedia: `<p>Bilder und Videos von gears-nx auf der Switch kommen bald. Bis dahin findest du Videos auf ${link(YOUTUBE, 'YouTube')}.</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx ist ein Port aus der Community.</strong> Er basiert auf ${B} (ChanseyIsTheBest), dem ` +
@@ -1049,7 +1049,7 @@ const TEXTS = {
       'gears-nx installata.</li><li>Se giochi sul dock o in modalità portatile.</li><li>Cosa stavi facendo poco prima del ' +
       'problema, e se si ripete.</li><li>I file in <code>switch/gears-nx/logs/</code>, se ci sono.</li><li>Una foto o un ' +
       'video, se è qualcosa che si vede o si sente.</li></ul>',
-    pageNews: '<h3>1.0.0</h3><ul><li>Prima versione: port nativo di <strong>Gears of War</strong> (Xbox 360, title update 5) per Nintendo Switch.</li><li>Questa pagina crea l\'intero pacchetto nel browser, shader inclusi.</li></ul>',
+    pageNews: '<h3>1.0.1</h3><ul><li>Cooperativa a schermo condiviso: premi <strong>Y sul secondo controller</strong> per collegare il giocatore 2. Fino ad allora qualsiasi controller comanda il giocatore 1.</li><li>Mira giroscopica: corretta la rotazione sinistra-destra con il controller Pro, nuova opzione per invertirla e, a schermo condiviso, ogni giocatore mira con il proprio controller.</li><li>Spagnolo latinoamericano (opzione Regione, sotto Lingua).</li><li>Correzioni e ottimizzazioni da renut_nx_ultimate_base.</li></ul><h3>1.0.0</h3><ul><li>Prima versione: port nativo di <strong>Gears of War</strong> (Xbox 360, title update 5) per Nintendo Switch.</li><li>Questa pagina crea l\'intero pacchetto nel browser, shader inclusi.</li></ul>',
     pageMedia: `<p>Presto qui ci saranno immagini e video di gears-nx sulla Switch. Nel frattempo, trovi dei video su ${link(YOUTUBE, 'YouTube')}.</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx è un port creato dalla comunità.</strong> Si basa su ${B} (ChanseyIsTheBest), sull'SDK ${RX} ` +
@@ -1217,7 +1217,7 @@ const TEXTS = {
       `<p>버그를 찾았나요? ${link(ISSUES, 'GitHub')}에 이슈를 열어 주세요. 다음 내용을 포함해 주세요:</p><ul><li>설치한 ` +
       'gears-nx의 버전.</li><li>독 모드인지 휴대 모드인지.</li><li>문제가 생기기 직전에 무엇을 하고 있었는지, 그리고 다시 ' +
       '일어나는지.</li><li><code>switch/gears-nx/logs/</code>의 파일(있다면).</li><li>보이거나 들리는 문제라면 사진이나 동영상.</li></ul>',
-    pageNews: '<h3>1.0.0</h3><ul><li>첫 릴리스: <strong>Gears of War</strong>(Xbox 360, 타이틀 업데이트 5)의 Nintendo Switch 네이티브 포트.</li><li>이 페이지가 셰이더를 포함한 패키지 전체를 브라우저 안에서 만듭니다.</li></ul>',
+    pageNews: '<h3>1.0.1</h3><ul><li>화면 분할 협동: <strong>두 번째 컨트롤러의 Y</strong>를 눌러 플레이어 2로 로그인하세요. 그 전까지는 어떤 컨트롤러로도 플레이어 1을 조작합니다.</li><li>자이로 조준: Pro 컨트롤러의 좌우 회전 수정, 반전 옵션 추가, 화면 분할에서는 각 플레이어가 자신의 컨트롤러로 조준.</li><li>중남미 스페인어 (언어 아래의 지역 옵션).</li><li>renut_nx_ultimate_base의 수정 및 성능 개선.</li></ul><h3>1.0.0</h3><ul><li>첫 릴리스: <strong>Gears of War</strong>(Xbox 360, 타이틀 업데이트 5)의 Nintendo Switch 네이티브 포트.</li><li>이 페이지가 셰이더를 포함한 패키지 전체를 브라우저 안에서 만듭니다.</li></ul>',
     pageMedia: `<p>Switch에서 실행되는 gears-nx의 스크린샷과 동영상이 곧 여기에 올라옵니다. 그동안 ${link(YOUTUBE, 'YouTube')}에서 동영상을 볼 수 있습니다.</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx는 커뮤니티가 만든 포트입니다.</strong> ${B}(ChanseyIsTheBest), ${RX} SDK, ${DK} 렌더러를 ` +
@@ -1376,7 +1376,7 @@ const TEXTS = {
       `<p>發現錯誤了嗎？請在 ${link(ISSUES, 'GitHub')} 開一個 issue，並附上：</p><ul><li>你安裝的 gears-nx 版本。</li>` +
       '<li>你是在底座模式還是手提模式遊玩。</li><li>問題發生前你正在做什麼，以及是否會再次發生。</li>' +
       '<li><code>switch/gears-nx/logs/</code> 中的檔案（如果有的話）。</li><li>如果是看得到或聽得到的問題，請附上照片或影片。</li></ul>',
-    pageNews: '<h3>1.0.0</h3><ul><li>首次發布：<strong>Gears of War</strong>（Xbox 360，遊戲更新 5）移植到 Nintendo Switch 的原生版本。</li><li>本頁面在你的瀏覽器中製作整個套件，包含著色器。</li></ul>',
+    pageNews: '<h3>1.0.1</h3><ul><li>分割畫面合作：在<strong>第二個控制器上按 Y</strong> 讓玩家 2 登入。在那之前，任何控制器都操作玩家 1。</li><li>陀螺儀瞄準：修正 Pro 控制器的左右轉向，新增反轉選項，分割畫面時每位玩家以自己的控制器瞄準。</li><li>拉丁美洲西班牙語（語言下方的地區選項）。</li><li>來自 renut_nx_ultimate_base 的修正與效能改善。</li></ul><h3>1.0.0</h3><ul><li>首次發布：<strong>Gears of War</strong>（Xbox 360，遊戲更新 5）移植到 Nintendo Switch 的原生版本。</li><li>本頁面在你的瀏覽器中製作整個套件，包含著色器。</li></ul>',
     pageMedia: `<p>gears-nx 在 Switch 上執行的截圖和影片即將在此提供。在那之前，你可以在 ${link(YOUTUBE, 'YouTube')} 上看到影片。</p>`,
     pageDisclaimer:
       `<ul><li><strong>gears-nx 是社群製作的移植作品。</strong>它基於 ${B}（ChanseyIsTheBest）、${RX} SDK ` +
