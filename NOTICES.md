@@ -26,5 +26,4 @@ built on [renut-nx-webinstaller](https://github.com/ChanseyIsTheBest/renut-nx-we
 `wasm/src/uam/build_wasm_uam.sh` (both from the ultimate base's sources) and `wasm/lz4.*` by `wasm/src/lz4/build.sh`
 (Emscripten 6.0.11).
 
-The licenses of the software in the NRO are listed in the port's repository, with its source code. The example's
-`icon.png` is Beautiful Katamari's artwork, © Bandai Namco Entertainment.
+The licenses of the software in the NRO are listed in the port's repository, with its source code.

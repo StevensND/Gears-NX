@@ -24,7 +24,7 @@ Everything else below is the template's text.
 # renut_nx_ultimate_installer
 
 The web installer for ports made from the ultimate base ([renut_nx_ultimate_base](https://github.com/ChanseyIsTheBest/renut_nx_ultimate_base)).
-A port forks it, edits `game.json` (and the page's colours and `icon.png`), fills `release/` with its NRO, and publishes it
+A port forks it, edits `game.json` (and the page's colours and images), fills `release/` with its NRO, and publishes it
 on GitHub Pages. The page makes the whole Switch package from the player's own copy of the game, in their browser:
 
 - **The shaders**, from the game's own files, so the NRO carries none of them: the containers in `default.xex` and in
