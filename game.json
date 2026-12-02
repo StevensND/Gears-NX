@@ -8,6 +8,7 @@
   "needs": ["WarGame/CookedXenon/.*", "WarGame/Movies/.*", "WarGame/Localization/.*", "WarGame/Config/.*"],
   "dlc": false,
   "update": { "title": "title update 5" },
+  "iso_sha256": "5b52cc0de1e1b94510cccc776182bdb50b69ae44103ee981f54d4988717f2906",
   "settings": { "file": "gears.toml", "starts": "# Gears of War for the Switch: your options.", "after": "language" },
   "texts": {
     "game": "Your Xbox 360 disc of Gears of War as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code> and <code>WarGame/</code>).",

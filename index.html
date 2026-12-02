@@ -130,6 +130,14 @@
     .disc .name { font-weight: 700; }
     .disc .state { color: var(--muted); font-size: .92rem; word-break: break-word; }
     .disc .state code { word-break: normal; }
+    /* 2026-12-02: the SHA-256 of what was chosen, under the row's state; a hash breaks only on a narrow screen */
+    .disc .hashes { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+    .disc .hashes code.hash { font-size: .95em; }
+    .disc .hashes .good { color: var(--good); font-weight: 600; }
+    .disc .hashes .bad { color: #e0b04f; }
+    .disc .hashes button.sha-make { background: none; border: 0; padding: 0; margin: 0; color: var(--link); font: inherit;
+      text-decoration: underline; cursor: pointer; }
+    @media (max-width: 900px) { .disc .hashes code.hash { white-space: normal; word-break: break-all; } }
     .disc.good .state { color: var(--good); }
     .disc.bad .state { color: var(--bad); }
     .disc .actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
@@ -284,7 +292,9 @@
           <label class="button" for="iso" data-i18n="chooseIso">Disc image (.iso)</label>
           <label class="button" for="folder" data-i18n="chooseFolder">Extracted folder</label>
         </div>
-        <input id="iso" type="file" accept=".iso">
+        <!-- no accept=".iso": phones' pickers grey out .iso files (no MIME type for them); app.js tells a disc image
+             from anything else itself -->
+        <input id="iso" type="file">
         <input id="folder" type="file" webkitdirectory>
       </div>
       <div class="disc" id="update-row">
@@ -447,6 +457,6 @@
   </footer>
 </main>
 <!-- ?v=: a new name when app.js or the texts change, so a browser never keeps an old copy (raise it with them) -->
-<script type="module" src="./app.js?v=26"></script>
+<script type="module" src="./app.js?v=28"></script>
 </body>
 </html>

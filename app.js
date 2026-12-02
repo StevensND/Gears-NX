@@ -8,8 +8,8 @@
 import { listXiso } from './lib/xiso.js';
 import { checkGameFiles, describeProblems, optionalPaths } from './lib/game_check.js';
 import { checkUpdate, updateFromPackage } from './lib/update.js';
-import { FLAGS } from './ui/flags.js?v=26';
-import { LANGUAGES, formatSize, getLanguage, preferredLanguage, setLanguage, t } from './ui/i18n.js?v=26'; // ?v=: raise it when the texts change (index.html says why)
+import { FLAGS } from './ui/flags.js?v=28';
+import { LANGUAGES, formatSize, getLanguage, preferredLanguage, setLanguage, t } from './ui/i18n.js?v=28'; // ?v=: raise it when the texts change (index.html says why)
 
 const $ = (id) => document.getElementById(id);
 const folderInput = $('folder'), isoInput = $('iso');
@@ -131,8 +131,88 @@ const rows = { game: { state: '', key: 'gameNotChosen' }, update: { state: '', k
 const rowIds = { game: 'game-row', update: 'update-row' };
 
 function showRow(slot, state, key, params = {}, chosen = '') {
-  rows[slot] = { state, key, params, chosen };
+  rows[slot] = { state, key, params, chosen, hashes: [] };
   renderRow(slot);
+}
+
+// 2026-12-02 (the user: "when the files are chosen, show the SHAs"): under a row, the SHA-256 of what was chosen:
+// [{ label (a text key), hash, percent (while it is being made), check ('good' | 'bad': against the right one) }]
+function showHashes(slot, hashes) {
+  rows[slot].hashes = hashes;
+  renderRow(slot);
+}
+
+function renderHashes(row, hashes) {
+  let box = row.querySelector('.hashes');
+  if (!hashes?.length) {
+    box?.remove();
+    return;
+  }
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'hashes';
+    row.querySelector('.info').appendChild(box);
+  }
+  box.innerHTML = hashes.map(({ label, hash, percent, check, offer }) => {
+    const value = hash ? `<code class="hash">${hash}</code>`
+      : offer ? `<button type="button" class="sha-make">${t('shaMake')}</button>` : t('shaWorking', { percent: percent ?? 0 });
+    const verdict = check ? ` <span class="${check}">${t(check === 'good' ? 'shaRight' : 'shaOther')}</span>` : '';
+    return `<div>${t(label)}: ${value}${verdict}</div>`;
+  }).join('');
+}
+
+// the disc image's own SHA-256, off the page's thread (hash_worker.js): it reads the whole image. On a phone (a touch
+// screen) only when asked: reading several GB from its storage held up the title update's own reading (the user: "on a
+// phone ... the title update never finishes loading"). Making the package stops it, so the image is not read twice.
+const PHONE = matchMedia('(pointer: coarse)').matches;
+let isoHashing = null;
+let isoPending = null;  // { file, expected, xexHash } until its SHA-256 is made
+
+function offerIsoHash() {
+  if (isoPending) showHashes('game', [{ label: 'shaXex', hash: isoPending.xexHash }, { label: 'shaIso', offer: true }]);
+}
+
+function stopIsoHash() {
+  if (!isoHashing) return;
+  isoHashing.terminate();
+  isoHashing = null;
+  offerIsoHash();
+}
+
+// iPhones and iPads cannot choose a folder (their browsers take one file at a time): no "Extracted folder" there
+if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  for (const id of ['folder', 'update-folder']) document.querySelector(`label[for="${id}"]`).hidden = true;
+}
+
+// the row's "work it out" button (a phone's, or after a stop): the image's SHA-256 now
+$('game-row').addEventListener('click', (event) => {
+  if (!event.target.closest('button.sha-make') || !isoPending || busy) return;
+  hashIso(isoPending.file, isoPending.expected, isoPending.xexHash);
+});
+
+function hashIso(file, expected, xexHash) {
+  isoHashing?.terminate();
+  isoPending = { file, expected, xexHash };
+  const worker = new Worker('./hash_worker.js', { type: 'module' });
+  isoHashing = worker;
+  const show = (iso) => showHashes('game', [{ label: 'shaXex', hash: xexHash }, { label: 'shaIso', ...iso }]);
+  show({ percent: 0 });
+  worker.onmessage = ({ data }) => {
+    if (isoHashing !== worker) return;
+    if (data.progress !== undefined) {
+      show({ percent: Math.floor(data.progress * 100) });
+    } else {
+      worker.terminate();
+      isoHashing = null;
+      if (data.hash) {
+        isoPending = null;
+        show({ hash: data.hash, check: expected ? (data.hash === expected ? 'good' : 'bad') : undefined });
+      } else {
+        offerIsoHash();  // it could not be read to the end: the player can try again
+      }
+    }
+  };
+  worker.postMessage({ file });
 }
 
 function renderRow(slot) {
@@ -141,6 +221,7 @@ function renderRow(slot) {
   row.className = `disc ${state}`;
   row.querySelector('.mark').textContent = state === 'good' ? '✓' : state === 'bad' ? '!' : slot === 'game' ? '1' : '2';
   const box = row.querySelector('.state');
+  renderHashes(row, rows[slot].hashes);
   if (!state && !chosen) {
     box.innerHTML = t(key);  // our own texts, with <code>
     return;
@@ -190,6 +271,9 @@ game.then((g) => {
 async function choose(list, name) {
   entries = null;
   setButtons();
+  isoHashing?.terminate();  // another game chosen: the last image's SHA-256 is not wanted any more
+  isoHashing = null;
+  isoPending = null;
   const g = await game;
   const total = list.reduce((n, e) => n + e.size, 0);
   const chosen = t('filesChosen', { what: name, count: list.length, size: formatSize(total) });
@@ -208,6 +292,14 @@ async function choose(list, name) {
     return showRow('game', 'bad', 'missingFiles', { list: missing.map((p) => p.replace(/\\/g, '')).join(', ') }, chosen);
   }
   showRow('game', 'good', 'gameSupported', { edition: build.edition }, chosen);
+  // the SHA-256s: default.xex's (just made), and a disc image's own, made in the background (on a phone, when asked)
+  if (xex.offset !== undefined) {
+    isoPending = { file: xex.file, expected: g.iso_sha256, xexHash: hash };
+    if (PHONE) offerIsoHash();
+    else hashIso(xex.file, g.iso_sha256, hash);
+  } else {
+    showHashes('game', [{ label: 'shaXex', hash }]);
+  }
   entries = list;
   setButtons();
 }
@@ -270,6 +362,8 @@ async function chooseUpdate(list, name) {
     return;
   }
   showRow('update', 'good', 'updateSupported', {}, chosen);
+  const xexp = list.find((e) => e.path.replace(/\\/g, '/').toLowerCase() === 'default.xexp');
+  if (xexp) showHashes('update', [{ label: 'shaXexp', hash: await sha256(xexp.file), check: 'good' }]);
   update = list;
   setButtons();
 }
@@ -344,6 +438,7 @@ async function makePackage(full) {
   const zipName = full ? `${g.package}.zip` : `${g.package}-update.zip`;
   busy = true;
   setButtons();
+  stopIsoHash();  // the package reads the image now: its SHA-256 can be made again afterwards
   logBox.textContent = '';
   showWork(t('preparing'), 0);
   const channel = new MessageChannel();
