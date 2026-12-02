@@ -111,6 +111,13 @@
     /* the SHA-256 sentence on a line of its own, the hash after it whole; selectable as one piece, and allowed to break
        only on a screen too narrow for it */
     .note .sha { display: block; margin-top: 2px; }
+    /* 2026-12-02: the right SHA-256s of the .iso, default.xex and default.xexp beside the note's text, small, so the
+       note keeps its height (and the page fits); under it on a narrow screen */
+    .note:has(.shas) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
+    .note .shas { font-size: .76rem; line-height: 1.15; }
+    .note:has(.shas) { padding-block: calc(var(--pad) * .3); }
+    .note .shas .sha { margin-top: 0; white-space: nowrap; }
+    @media (max-width: 1100px) { .note:has(.shas) { display: block; } .note .shas .sha { margin-top: 2px; white-space: normal; } }
     code.hash { font-size: .85em; font-weight: 600; user-select: all; white-space: nowrap; }
     .note code { white-space: nowrap; }
     @media (max-width: 560px) { code.hash { white-space: normal; word-break: break-all; } }
@@ -457,6 +464,6 @@
   </footer>
 </main>
 <!-- ?v=: a new name when app.js or the texts change, so a browser never keeps an old copy (raise it with them) -->
-<script type="module" src="./app.js?v=28"></script>
+<script type="module" src="./app.js?v=32"></script>
 </body>
 </html>

@@ -29,6 +29,8 @@ const RX = '<strong>ReXGlue</strong>';
 const RN = link(RENUT, 'reNut');
 // The SHA-256 of the disc image the release was made from, so a player can check theirs before choosing it
 const ISO_SHA = '<code class="hash">5b52cc0de1e1b94510cccc776182bdb50b69ae44103ee981f54d4988717f2906</code>';
+const XEX_SHA = '<code class="hash">df1041da72d2b947e3bb2f701a19fde9e84488dc848fea2decd6d43434efe2d1</code>';
+const XEXP_SHA = '<code class="hash">61ae4a1a9d81cce0a2a41589a5fc540a85e9bf6ef7b72542988923c1bd123490</code>';
 const DK = link('https://github.com/devkitPro/deko3d', 'Deko3D');
 // The prompts of renut_nx_ultimate_base for porting an Xbox 360 game, and for moving a finished port onto the base
 const PROMPT_PORT = `${BASE}/blob/main/docs/porting-a-360-game-prompt.md`;
@@ -96,8 +98,10 @@ const TEXTS = {
     gameNotChosen: 'Not chosen yet. The disc as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code> and <code>WarGame/</code>).',
     updateNotChosen: 'Not chosen yet. The <code>LIVE</code> package of title update 5, the folder that holds it, or the folder it was extracted to (with <code>default.xexp</code>).',
     ownCopy:
-      '<strong>Important:</strong> you need your own copy, dumped from your console: the <strong>Xbox 360 disc</strong> of ' +
-      'Gears of War <strong>and its title update 5</strong>.<span class="sha">SHA-256 of the right <code>.iso</code>: ' + ISO_SHA + '</span>',
+      '<span class="own"><strong>Important:</strong> you need your own copy, dumped from your console: the <strong>Xbox 360 disc</strong> of ' +
+      'Gears of War <strong>and its title update 5</strong>.</span><span class="shas"><span class="sha">SHA-256 of the right <code>.iso</code>: ' + ISO_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 of the right <code>default.xex</code>: ' + XEX_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 of the right <code>default.xexp</code>: ' + XEXP_SHA + '</span></span>',
     step2: '2. Create the package',
     step2First: 'If you are installing the game for the first time, use:',
     create: 'Create gears-nx.zip',
@@ -274,18 +278,20 @@ const TEXTS = {
     gameNotChosen: 'Sin elegir. El disco como <code>.iso</code>, o la carpeta donde lo extrajiste (con <code>default.xex</code> y <code>WarGame/</code>).',
     updateNotChosen: 'Sin elegir. El paquete <code>LIVE</code> de la title update 5, la carpeta que lo contiene, o la carpeta donde la extrajiste (con <code>default.xexp</code>).',
     ownCopy:
-      '<strong>Importante:</strong> necesitas tu propia copia, volcada desde tu consola: el <strong>disco de Xbox 360</strong> ' +
-      'de Gears of War <strong>y su title update 5</strong>.<span class="sha">SHA-256 del <code>.iso</code> correcto: ' + ISO_SHA + '</span>',
+      '<span class="own"><strong>Importante:</strong> necesitas tu propia copia, volcada desde tu consola: el <strong>disco de Xbox 360</strong> ' +
+      'de Gears of War <strong>y su title update 5</strong>.</span><span class="shas"><span class="sha">SHA-256 del <code>.iso</code> correcto: ' + ISO_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 del <code>default.xex</code> correcto: ' + XEX_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 del <code>default.xexp</code> correcto: ' + XEXP_SHA + '</span></span>',
     step2: '2. Crea el paquete',
     step2First: 'Si instalas el juego por primera vez, usa:',
     create: 'Crear gears-nx.zip',
     step2Update: 'Si el juego ya está instalado y solo quieres actualizarlo (el programa del juego y su gears.toml; tus shaders y partidas se quedan como están), usa:',
     createUpdate: 'Crear gears-nx-update.zip',
-    step2Needs: 'Los dos necesitan el disco y la title update elegidos en el paso 1. El completo hace los shaders a partir de ellos; el de actualización solo los comprueba y tarda unos segundos.',
+    step2Needs: 'Los dos piden el disco y la title update del paso 1: el completo hace los shaders con ellos; el de actualización solo los comprueba.',
     step3: '3. Cópialo a la Switch',
     step3Extract:
       'Descomprime el <code>.zip</code> descargado en la <strong>raíz de la tarjeta SD</strong>: crea ' +
-      '<code>switch/gears-nx/</code>. Para actualizar, copia en esa carpeta los dos archivos del zip de actualización.',
+      '<code>switch/gears-nx/</code>. Al actualizar, copia ahí los dos archivos del zip de actualización.',
     step3Start:
       'Abre el juego con el forwarder <strong>Gears Of War</strong> desde el menú HOME. Si aún no lo tienes, créalo en ' +
       `${SPHAIRA}: busca el juego, pulsa X, elige <strong>Instalar Forwarder</strong>, pon <strong>Espacio de ` +
@@ -455,18 +461,20 @@ const TEXTS = {
     gameNotChosen: 'Sin elegir. El disco como <code>.iso</code>, o la carpeta donde lo extrajiste (con <code>default.xex</code> y <code>WarGame/</code>).',
     updateNotChosen: 'Sin elegir. El paquete <code>LIVE</code> de la title update 5, la carpeta que lo contiene, o la carpeta donde la extrajiste (con <code>default.xexp</code>).',
     ownCopy:
-      '<strong>Importante:</strong> necesitas tu propia copia, volcada desde tu consola: el <strong>disco de Xbox 360</strong> ' +
-      'de Gears of War <strong>y su title update 5</strong>.<span class="sha">SHA-256 del <code>.iso</code> correcto: ' + ISO_SHA + '</span>',
+      '<span class="own"><strong>Importante:</strong> necesitas tu propia copia, volcada desde tu consola: el <strong>disco de Xbox 360</strong> ' +
+      'de Gears of War <strong>y su title update 5</strong>.</span><span class="shas"><span class="sha">SHA-256 del <code>.iso</code> correcto: ' + ISO_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 del <code>default.xex</code> correcto: ' + XEX_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 del <code>default.xexp</code> correcto: ' + XEXP_SHA + '</span></span>',
     step2: '2. Crea el paquete',
     step2First: 'Si instalas el juego por primera vez, usa:',
     create: 'Crear gears-nx.zip',
     step2Update: 'Si el juego ya está instalado y solo quieres actualizarlo (el programa del juego y su gears.toml; tus shaders y partidas se quedan como están), usa:',
     createUpdate: 'Crear gears-nx-update.zip',
-    step2Needs: 'Los dos necesitan el disco y la title update elegidos en el paso 1. El completo hace los shaders a partir de ellos; el de actualización solo los comprueba y tarda unos segundos.',
+    step2Needs: 'Los dos piden el disco y la title update del paso 1: el completo hace los shaders con ellos; el de actualización solo los comprueba.',
     step3: '3. Cópialo a la Switch',
     step3Extract:
       'Descomprime el <code>.zip</code> descargado en la <strong>raíz de la tarjeta SD</strong>: crea ' +
-      '<code>switch/gears-nx/</code>. Para actualizar, copia en esa carpeta los dos archivos del zip de actualización.',
+      '<code>switch/gears-nx/</code>. Al actualizar, copia ahí los dos archivos del zip de actualización.',
     step3Start:
       'Abre el juego con el forwarder <strong>Gears Of War</strong> desde el menú HOME. Si aún no lo tienes, créalo en ' +
       `${SPHAIRA}: busca el juego, presiona X, elige <strong>Instalar Forwarder</strong>, pon <strong>Espacio de ` +
@@ -632,8 +640,10 @@ const TEXTS = {
     gameNotChosen: 'Pas encore choisi. Le disque en <code>.iso</code>, ou le dossier où il a été extrait (avec <code>default.xex</code> et <code>WarGame/</code>).',
     updateNotChosen: 'Pas encore choisi. Le paquet <code>LIVE</code> de la title update 5, le dossier qui le contient, ou le dossier où elle a été extraite (avec <code>default.xexp</code>).',
     ownCopy:
-      `<strong>Important${NB}:</strong> il vous faut votre propre copie, extraite de votre console${NB}: le <strong>disque ` +
-      `Xbox 360</strong> de Gears of War <strong>et sa title update 5</strong>.<span class="sha">SHA-256 du bon <code>.iso</code>${NB}: ` + ISO_SHA + '</span>',
+      `<span class="own"><strong>Important${NB}:</strong> il vous faut votre propre copie, extraite de votre console${NB}: le <strong>disque ` +
+      `Xbox 360</strong> de Gears of War <strong>et sa title update 5</strong>.</span><span class="shas"><span class="sha">SHA-256 du bon <code>.iso</code>${NB}: ` + ISO_SHA + '</span>' +
+      '<span class="sha">' + `SHA-256 du bon <code>default.xex</code>${NB}: ` + XEX_SHA + '</span>' +
+      '<span class="sha">' + `SHA-256 du bon <code>default.xexp</code>${NB}: ` + XEXP_SHA + '</span></span>',
     step2: '2. Créez le paquet',
     step2First: `Si vous installez le jeu pour la première fois, utilisez${NB}:`,
     create: 'Créer gears-nx.zip',
@@ -643,7 +653,7 @@ const TEXTS = {
     step3: '3. Copiez-le sur la Switch',
     step3Extract:
       `Décompressez le <code>.zip</code> téléchargé à la <strong>racine de la carte SD</strong>${NB}: il crée ` +
-      '<code>switch/gears-nx/</code>. Pour mettre à jour, copiez dans ce dossier les deux fichiers du zip de mise à jour.',
+      '<code>switch/gears-nx/</code>. Mise à jour : copiez-y ses deux fichiers.',
     step3Start:
       'Lancez le jeu avec le forwarder <strong>Gears Of War</strong> depuis le menu HOME. Si vous ne l\'avez pas encore, ' +
       `créez-le dans ${SPHAIRA}${NB}: trouvez le jeu, appuyez sur X, choisissez <strong>Install Forwarder</strong>, réglez ` +
@@ -812,18 +822,20 @@ const TEXTS = {
     gameNotChosen: 'Noch nicht gewählt. Die Disc als <code>.iso</code> oder der Ordner, in den sie entpackt wurde (mit <code>default.xex</code> und <code>WarGame/</code>).',
     updateNotChosen: 'Noch nicht gewählt. Das <code>LIVE</code>-Paket von Title Update 5, der Ordner, der es enthält, oder der Ordner, in den es entpackt wurde (mit <code>default.xexp</code>).',
     ownCopy:
-      '<strong>Wichtig:</strong> Du brauchst deine eigene Kopie, von deiner Konsole gesichert: die <strong>Xbox-360-Disc</strong> ' +
-      'von Gears of War <strong>und ihr Title Update 5</strong>.<span class="sha">SHA-256 der richtigen <code>.iso</code>: ' + ISO_SHA + '</span>',
+      '<span class="own"><strong>Wichtig:</strong> Du brauchst deine eigene Kopie, von deiner Konsole gesichert: die <strong>Xbox-360-Disc</strong> ' +
+      'von Gears of War <strong>und ihr Title Update 5</strong>.</span><span class="shas"><span class="sha">SHA-256 der richtigen <code>.iso</code>: ' + ISO_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 der richtigen <code>default.xex</code>: ' + XEX_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 der richtigen <code>default.xexp</code>: ' + XEXP_SHA + '</span></span>',
     step2: '2. Erstelle das Paket',
     step2First: 'Wenn du das Spiel zum ersten Mal installierst, nimm:',
     create: 'gears-nx.zip erstellen',
     step2Update: 'Wenn das Spiel schon installiert ist und du es nur aktualisieren willst (das Spielprogramm und seine gears.toml; Shader und Spielstände bleiben), nimm:',
     createUpdate: 'gears-nx-update.zip erstellen',
-    step2Needs: 'Beide brauchen die Disc und das Title Update aus Schritt 1. Das vollständige Paket erstellt daraus die Shader; das Update prüft sie nur und dauert ein paar Sekunden.',
+    step2Needs: 'Beide brauchen Disc und Title Update aus Schritt 1: das volle Paket macht daraus die Shader, das Update prüft sie nur.',
     step3: '3. Kopiere es auf die Switch',
     step3Extract:
       'Entpacke die <code>.zip</code> ins <strong>Hauptverzeichnis der SD-Karte</strong>: Sie erstellt ' +
-      '<code>switch/gears-nx/</code>. Zum Aktualisieren kopiere die zwei Dateien des Update-Zips in diesen Ordner.',
+      '<code>switch/gears-nx/</code>. Update: seine zwei Dateien dorthin kopieren.',
     step3Start:
       'Starte das Spiel mit dem Forwarder <strong>Gears Of War</strong> im HOME-Menü. Wenn du ihn noch nicht hast, erstelle ' +
       `ihn in ${SPHAIRA}: Such das Spiel, drück X, wähle <strong>Install Forwarder</strong>, stell <strong>Address ` +
@@ -990,8 +1002,10 @@ const TEXTS = {
     gameNotChosen: 'Non ancora scelto. Il disco come <code>.iso</code>, o la cartella in cui è stato estratto (con <code>default.xex</code> e <code>WarGame/</code>).',
     updateNotChosen: 'Non ancora scelto. Il pacchetto <code>LIVE</code> della title update 5, la cartella che lo contiene, o la cartella in cui è stata estratta (con <code>default.xexp</code>).',
     ownCopy:
-      '<strong>Importante:</strong> ti serve la tua copia, estratta dalla tua console: il <strong>disco Xbox 360</strong> ' +
-      'di Gears of War <strong>e la sua title update 5</strong>.<span class="sha">SHA-256 dell\'<code>.iso</code> giusta: ' + ISO_SHA + '</span>',
+      '<span class="own"><strong>Importante:</strong> ti serve la tua copia, estratta dalla tua console: il <strong>disco Xbox 360</strong> ' +
+      'di Gears of War <strong>e la sua title update 5</strong>.</span><span class="shas"><span class="sha">SHA-256 dell\'<code>.iso</code> giusta: ' + ISO_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 del <code>default.xex</code> giusto: ' + XEX_SHA + '</span>' +
+      '<span class="sha">' + 'SHA-256 del <code>default.xexp</code> giusto: ' + XEXP_SHA + '</span></span>',
     step2: '2. Crea il pacchetto',
     step2First: 'Se installi il gioco per la prima volta, usa:',
     create: 'Crea gears-nx.zip',
@@ -1153,9 +1167,9 @@ const TEXTS = {
     languageBar: '언어',
     backToSteps: '설치 프로그램으로 돌아가기',
     lead:
-      '내가 가진 <strong>Xbox 360</strong> 사본으로 <strong>Gears of War</strong>의 <strong>Nintendo Switch</strong> ' +
-      '패키지를 만듭니다. <span class="line">모든 작업은 <strong>이 브라우저 안에서</strong> 이루어지며, 아무것도 업로드되지 않습니다.</span><br>' +
-      `이 포트는 <strong>ChanseyIsTheBest</strong>의 ${B}를 기반으로 하며, ${RX} SDK와 ${DK} 렌더러를 사용합니다.`,
+      '내 <strong>Xbox 360</strong> 사본으로 <strong>Gears of War</strong>의 <strong>Nintendo Switch</strong> ' +
+      '패키지를 만듭니다. <span class="line">모든 작업은 <strong>이 브라우저에서</strong> 하며, 아무것도 업로드하지 않습니다.</span><br>' +
+      `<strong>ChanseyIsTheBest</strong>의 ${B} 기반이며, ${RX} SDK와 ${DK} 렌더러를 사용합니다.`,
     step1: '1. 게임 파일 선택',
     gameName: 'Gears of War · Xbox 360 디스크',
     updateName: '타이틀 업데이트 5',
@@ -1165,8 +1179,10 @@ const TEXTS = {
     gameNotChosen: '아직 선택하지 않았습니다. 디스크의 <code>.iso</code> 파일, 또는 디스크를 추출한 폴더(<code>default.xex</code>와 <code>WarGame/</code>이 있는 폴더)를 선택하세요.',
     updateNotChosen: '아직 선택하지 않았습니다. 타이틀 업데이트 5의 <code>LIVE</code> 패키지, 그 패키지가 있는 폴더, 또는 추출한 폴더(<code>default.xexp</code>가 있는 폴더)를 선택하세요.',
     ownCopy:
-      '<strong>중요:</strong> 본인의 콘솔에서 덤프한 본인 소유의 사본이 필요합니다: Gears of War의 <strong>Xbox 360 디스크</strong>' +
-      '<strong>와 타이틀 업데이트 5</strong>.<span class="sha">올바른 <code>.iso</code>의 SHA-256: ' + ISO_SHA + '</span>',
+      '<span class="own"><strong>중요:</strong> 본인의 콘솔에서 덤프한 본인 소유의 사본이 필요합니다: Gears of War의 <strong>Xbox 360 디스크</strong>' +
+      '<strong>와 타이틀 업데이트 5</strong>.</span><span class="shas"><span class="sha">올바른 <code>.iso</code>의 SHA-256: ' + ISO_SHA + '</span>' +
+      '<span class="sha">' + '올바른 <code>default.xex</code>의 SHA-256: ' + XEX_SHA + '</span>' +
+      '<span class="sha">' + '올바른 <code>default.xexp</code>의 SHA-256: ' + XEXP_SHA + '</span></span>',
     step2: '2. 패키지 만들기',
     step2First: '게임을 처음 설치한다면 다음을 사용하세요:',
     create: 'gears-nx.zip 만들기',
@@ -1341,8 +1357,10 @@ const TEXTS = {
     gameNotChosen: '尚未選擇。光碟的 <code>.iso</code>，或解壓後的資料夾（內含 <code>default.xex</code> 和 <code>WarGame/</code>）。',
     updateNotChosen: '尚未選擇。遊戲更新 5 的 <code>LIVE</code> 套件、存放它的資料夾，或解壓後的資料夾（內含 <code>default.xexp</code>）。',
     ownCopy:
-      '<strong>重要：</strong>你需要從自己的主機傾印的自有版本：Gears of War 的 <strong>Xbox 360 光碟</strong>' +
-      '<strong>及其遊戲更新 5</strong>。<span class="sha">正確 <code>.iso</code> 的 SHA-256：' + ISO_SHA + '</span>',
+      '<span class="own"><strong>重要：</strong>你需要從自己的主機傾印的自有版本：Gears of War 的 <strong>Xbox 360 光碟</strong>' +
+      '<strong>及其遊戲更新 5</strong>。</span><span class="shas"><span class="sha">正確 <code>.iso</code> 的 SHA-256：' + ISO_SHA + '</span>' +
+      '<span class="sha">' + '正確 <code>default.xex</code> 的 SHA-256：' + XEX_SHA + '</span>' +
+      '<span class="sha">' + '正確 <code>default.xexp</code> 的 SHA-256：' + XEXP_SHA + '</span></span>',
     step2: '2. 製作套件',
     step2First: '第一次安裝遊戲時，請使用：',
     create: '製作 gears-nx.zip',

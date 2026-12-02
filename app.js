@@ -8,8 +8,8 @@
 import { listXiso } from './lib/xiso.js';
 import { checkGameFiles, describeProblems, optionalPaths } from './lib/game_check.js';
 import { checkUpdate, updateFromPackage } from './lib/update.js';
-import { FLAGS } from './ui/flags.js?v=28';
-import { LANGUAGES, formatSize, getLanguage, preferredLanguage, setLanguage, t } from './ui/i18n.js?v=28'; // ?v=: raise it when the texts change (index.html says why)
+import { FLAGS } from './ui/flags.js?v=32';
+import { LANGUAGES, formatSize, getLanguage, preferredLanguage, setLanguage, t } from './ui/i18n.js?v=32'; // ?v=: raise it when the texts change (index.html says why)
 
 const $ = (id) => document.getElementById(id);
 const folderInput = $('folder'), isoInput = $('iso');
