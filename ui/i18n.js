@@ -185,6 +185,7 @@ const TEXTS = {
       'replacing the ones there. It holds the new program and its <code>gears.toml</code> (your settings go back to their defaults); the shaders and saves already on your console stay as they are.</p><h3>What are the shaders?</h3><p>Small programs for the GPU. This page makes them from your own game ' +
       'files and compiles them for the Switch while it makes the package, so the first start only loads them.</p>' +
       '<h3>Where are the settings?</h3><p>The game writes <code>switch/gears-nx/gears.toml</code> at its first start.</p>' +
+      '<h3>Why does the game say "Disc Read Error"?</h3><p>The game could not read one of its files: it is missing or incomplete. It happens when the game is put together by hand (only the NRO from Releases with files from elsewhere, or without the <code>update/</code> folder of title update 5), or when the zip is not extracted or copied whole to the SD card. See <a href="#troubleshooting">Troubleshooting</a>.</p>' +
       `<h3>Do you want to make a port from Xbox 360 to Nintendo Switch?</h3><p>Use ${link(PROMPT_PORT, 'this prompt')}.</p><h3>Do you already have a port from Xbox 360 to Nintendo Switch and want to improve its performance?</h3><p>Use ${link(PROMPT_REBASE, 'this other prompt')}.</p>`,
     pageTrouble:
       '<h3>The page does not accept my disc</h3><p>It needs the Xbox 360 disc, whole: an <code>.iso</code> or the full ' +
@@ -193,7 +194,7 @@ const TEXTS = {
       'package, or the folder with <code>default.xexp</code>.</p><h3>The download stops</h3><p>Keep the page open and ' +
       'the computer awake until it finishes, and check there is enough free space for the zip.</p>' +
       '<h3>The game does not start</h3><p>Check that <code>switch/gears-nx/</code> is at the root of the SD card and that ' +
-      'the forwarder uses <strong>39-bit</strong> Address Space.</p><p>Something else? See <a href="#report">Report a bug</a>.</p>',
+      'the forwarder uses <strong>39-bit</strong> Address Space.</p><h3>"Disc Read Error" while loading</h3><p>A file of the game is missing or damaged. Make <code>gears-nx.zip</code> again on this page from your disc and title update 5, and extract it whole to the root of the SD card, letting it replace the files that are there; do not use only the NRO from Releases. If it still happens, add <code>log_level = "warning"</code> and <code>log_file_writer = true</code> to <code>switch/gears-nx/gears.toml</code>, make it happen again and send the files of <code>switch/gears-nx/logs/rex/</code> with your report.</p><p>Something else? See <a href="#report">Report a bug</a>.</p>',
     pageReport:
       `<p>Found a bug? Open an issue on ${link(ISSUES, 'GitHub')}. Please include:</p><ul><li>The version of gears-nx you ` +
       'installed.</li><li>Whether you play docked or in handheld mode.</li><li>What you were doing just before the problem, ' +
@@ -367,6 +368,7 @@ const TEXTS = {
       'crea a partir de los archivos de tu juego y los compila para la Switch mientras hace el paquete, así que el primer ' +
       'arranque solo los carga.</p><h3>¿Dónde están los ajustes?</h3><p>El juego escribe ' +
       '<code>switch/gears-nx/gears.toml</code> en su primer arranque.</p>' +
+      '<h3>¿Por qué sale «Disc Read Error»?</h3><p>El juego no ha podido leer uno de sus archivos: falta o está incompleto. Pasa cuando el juego se monta a mano (solo la NRO de Releases con archivos de otro sitio, o sin la carpeta <code>update/</code> de la title update 5) o cuando el zip no se descomprime o no se copia entero a la SD. Mira <a href="#troubleshooting">Solución de problemas</a>.</p>' +
       `<h3>¿Quieres hacer un port de Xbox 360 a Nintendo Switch?</h3><p>Usa ${link(PROMPT_PORT, 'este prompt')}.</p><h3>¿Tienes un port de Xbox 360 a Nintendo Switch ya hecho y quieres mejorar su rendimiento?</h3><p>Usa ${link(PROMPT_REBASE, 'este otro prompt')}.</p>`,
     pageTrouble:
       '<h3>La página no acepta mi disco</h3><p>Necesita el disco de Xbox 360 completo: un <code>.iso</code> o la carpeta ' +
@@ -375,7 +377,7 @@ const TEXTS = {
       '<code>LIVE</code>, o la carpeta con <code>default.xexp</code>.</p><h3>La descarga se detiene</h3><p>Deja la página ' +
       'abierta y el ordenador encendido hasta que termine, y comprueba que hay espacio libre para el zip.</p>' +
       '<h3>El juego no arranca</h3><p>Comprueba que <code>switch/gears-nx/</code> está en la raíz de la SD y que el ' +
-      'forwarder tiene el <strong>Espacio de direcciones</strong> en <strong>39 bits</strong>.</p><p>¿Otra cosa? Mira ' +
+      'forwarder tiene el <strong>Espacio de direcciones</strong> en <strong>39 bits</strong>.</p><h3>«Disc Read Error» al cargar</h3><p>Falta un archivo del juego o está dañado. Vuelve a crear <code>gears-nx.zip</code> en esta página con tu disco y la title update 5, y descomprímelo entero en la raíz de la SD dejando que reemplace los archivos que ya estén; no uses solo la NRO de Releases. Si sigue pasando, añade <code>log_level = "warning"</code> y <code>log_file_writer = true</code> a <code>switch/gears-nx/gears.toml</code>, repítelo y manda los archivos de <code>switch/gears-nx/logs/rex/</code> con tu reporte.</p><p>¿Otra cosa? Mira ' +
       '<a href="#report">Informar de un fallo</a>.</p>',
     pageReport:
       `<p>¿Has encontrado un fallo? Abre una incidencia en ${link(ISSUES, 'GitHub')}. Incluye:</p><ul><li>La versión de ` +
@@ -550,6 +552,7 @@ const TEXTS = {
       'crea a partir de los archivos de tu juego y los compila para la Switch mientras hace el paquete, así que el primer ' +
       'arranque solo los carga.</p><h3>¿Dónde están los ajustes?</h3><p>El juego escribe ' +
       '<code>switch/gears-nx/gears.toml</code> en su primer arranque.</p>' +
+      '<h3>¿Por qué sale «Disc Read Error»?</h3><p>El juego no ha podido leer uno de sus archivos: falta o está incompleto. Pasa cuando el juego se monta a mano (solo la NRO de Releases con archivos de otro sitio, o sin la carpeta <code>update/</code> de la title update 5) o cuando el zip no se descomprime o no se copia entero a la SD. Mira <a href="#troubleshooting">Solución de problemas</a>.</p>' +
       `<h3>¿Quieres hacer un port de Xbox 360 a Nintendo Switch?</h3><p>Usa ${link(PROMPT_PORT, 'este prompt')}.</p><h3>¿Tienes un port de Xbox 360 a Nintendo Switch ya hecho y quieres mejorar su rendimiento?</h3><p>Usa ${link(PROMPT_REBASE, 'este otro prompt')}.</p>`,
     pageTrouble:
       '<h3>La página no acepta mi disco</h3><p>Necesita el disco de Xbox 360 completo: un <code>.iso</code> o la carpeta ' +
@@ -558,7 +561,7 @@ const TEXTS = {
       '<code>LIVE</code>, o la carpeta con <code>default.xexp</code>.</p><h3>La descarga se detiene</h3><p>Deja la página ' +
       'abierta y la computadora encendida hasta que termine, y comprueba que hay espacio libre para el zip.</p>' +
       '<h3>El juego no arranca</h3><p>Comprueba que <code>switch/gears-nx/</code> está en la raíz de la SD y que el ' +
-      'forwarder tiene el <strong>Espacio de direcciones</strong> en <strong>39 bits</strong>.</p><p>¿Otra cosa? Mira ' +
+      'forwarder tiene el <strong>Espacio de direcciones</strong> en <strong>39 bits</strong>.</p><h3>«Disc Read Error» al cargar</h3><p>Falta un archivo del juego o está dañado. Vuelve a crear <code>gears-nx.zip</code> en esta página con tu disco y la title update 5, y descomprímelo entero en la raíz de la SD dejando que reemplace los archivos que ya estén; no uses solo la NRO de Releases. Si sigue pasando, añade <code>log_level = "warning"</code> y <code>log_file_writer = true</code> a <code>switch/gears-nx/gears.toml</code>, repítelo y manda los archivos de <code>switch/gears-nx/logs/rex/</code> con tu reporte.</p><p>¿Otra cosa? Mira ' +
       '<a href="#report">Informar de un fallo</a>.</p>',
     pageReport:
       `<p>¿Has encontrado un fallo? Abre una incidencia en ${link(ISSUES, 'GitHub')}. Incluye:</p><ul><li>La versión de ` +
@@ -731,6 +734,7 @@ const TEXTS = {
       `<h3>Que sont les shaders${NB}?</h3><p>De petits programmes pour le GPU. Cette page les crée à partir des fichiers de ` +
       'votre jeu et les compile pour la Switch pendant la création du paquet, donc le premier lancement les charge seulement.</p>' +
       `<h3>Où sont les réglages${NB}?</h3><p>Le jeu écrit <code>switch/gears-nx/gears.toml</code> à son premier lancement.</p>` +
+      '<h3>Pourquoi le jeu affiche-t-il « Disc Read Error » ?</h3><p>Le jeu n\'a pas pu lire l\'un de ses fichiers : il manque ou il est incomplet. Cela arrive quand le jeu est assemblé à la main (seulement le NRO des Releases avec des fichiers venus d\'ailleurs, ou sans le dossier <code>update/</code> de la title update 5), ou quand le zip n\'est pas décompressé ou copié en entier sur la carte SD. Voir <a href="#troubleshooting">Dépannage</a>.</p>' +
       `<h3>Vous voulez porter un jeu Xbox 360 sur Nintendo Switch${NB}?</h3><p>Utilisez ${link(PROMPT_PORT, 'ce prompt')}.</p><h3>Vous avez déjà un portage Xbox 360 vers Nintendo Switch et voulez améliorer ses performances${NB}?</h3><p>Utilisez ${link(PROMPT_REBASE, 'cet autre prompt')}.</p>`,
     pageTrouble:
       `<h3>La page n'accepte pas mon disque</h3><p>Il faut le disque Xbox 360 complet${NB}: un <code>.iso</code> ou le dossier ` +
@@ -739,7 +743,7 @@ const TEXTS = {
       '<code>LIVE</code>, ou le dossier avec <code>default.xexp</code>.</p><h3>Le téléchargement s\'arrête</h3><p>Gardez la ' +
       'page ouverte et l\'ordinateur allumé jusqu\'à la fin, et vérifiez qu\'il y a assez d\'espace libre pour le zip.</p>' +
       '<h3>Le jeu ne démarre pas</h3><p>Vérifiez que <code>switch/gears-nx/</code> est à la racine de la carte SD et que ' +
-      `le forwarder utilise l'Address Space <strong>39-bit</strong>.</p><p>Autre chose${NB}? Voir <a href="#report">Signaler un bug</a>.</p>`,
+      `le forwarder utilise l'Address Space <strong>39-bit</strong>.</p><h3>« Disc Read Error » au chargement</h3><p>Un fichier du jeu manque ou est abîmé. Refaites <code>gears-nx.zip</code> sur cette page avec votre disque et la title update 5, et décompressez-le en entier à la racine de la carte SD en laissant remplacer les fichiers présents ; n'utilisez pas seulement le NRO des Releases. Si cela continue, ajoutez <code>log_level = "warning"</code> et <code>log_file_writer = true</code> à <code>switch/gears-nx/gears.toml</code>, refaites-le et envoyez les fichiers de <code>switch/gears-nx/logs/rex/</code> avec votre rapport.</p><p>Autre chose${NB}? Voir <a href="#report">Signaler un bug</a>.</p>`,
     pageReport:
       `<p>Vous avez trouvé un bug${NB}? Ouvrez un ticket sur ${link(ISSUES, 'GitHub')}. Indiquez${NB}:</p><ul><li>La version ` +
       'de gears-nx installée.</li><li>Si vous jouez sur le dock ou en mode portable.</li><li>Ce que vous faisiez juste ' +
@@ -912,6 +916,7 @@ const TEXTS = {
       '<h3>Was sind die Shader?</h3><p>Kleine Programme für die GPU. Diese Seite erstellt sie aus deinen Spieldateien und ' +
       'kompiliert sie für die Switch, während sie das Paket macht, also lädt der erste Start sie nur.</p>' +
       '<h3>Wo sind die Einstellungen?</h3><p>Das Spiel schreibt <code>switch/gears-nx/gears.toml</code> beim ersten Start.</p>' +
+      '<h3>Warum zeigt das Spiel „Disc Read Error“?</h3><p>Das Spiel konnte eine seiner Dateien nicht lesen: Sie fehlt oder ist unvollständig. Das passiert, wenn das Spiel von Hand zusammengestellt wurde (nur die NRO aus den Releases mit Dateien von anderswo, oder ohne den Ordner <code>update/</code> von Title Update 5), oder wenn die Zip nicht vollständig entpackt oder auf die SD-Karte kopiert wurde. Siehe <a href="#troubleshooting">Problemlösung</a>.</p>' +
       `<h3>Du willst einen Port von Xbox 360 auf Nintendo Switch machen?</h3><p>Nutze ${link(PROMPT_PORT, 'diesen Prompt')}.</p><h3>Du hast schon einen fertigen Port von Xbox 360 auf Nintendo Switch und willst seine Leistung verbessern?</h3><p>Nutze ${link(PROMPT_REBASE, 'diesen anderen Prompt')}.</p>`,
     pageTrouble:
       '<h3>Die Seite nimmt meine Disc nicht an</h3><p>Sie braucht die vollständige Xbox-360-Disc: eine <code>.iso</code> ' +
@@ -920,7 +925,7 @@ const TEXTS = {
       '<code>LIVE</code>-Paket oder der Ordner mit <code>default.xexp</code>.</p><h3>Der Download bricht ab</h3><p>Lass ' +
       'die Seite offen und den Computer an, bis er fertig ist, und prüfe, ob genug Platz für die Zip frei ist.</p>' +
       '<h3>Das Spiel startet nicht</h3><p>Prüfe, ob <code>switch/gears-nx/</code> im Hauptverzeichnis der SD-Karte liegt ' +
-      'und der Forwarder <strong>39-bit</strong> Address Space nutzt.</p><p>Etwas anderes? Siehe <a href="#report">Fehler melden</a>.</p>',
+      'und der Forwarder <strong>39-bit</strong> Address Space nutzt.</p><h3>„Disc Read Error“ beim Laden</h3><p>Eine Datei des Spiels fehlt oder ist beschädigt. Erstelle <code>gears-nx.zip</code> auf dieser Seite neu, mit deiner Disc und Title Update 5, und entpacke sie vollständig ins Hauptverzeichnis der SD-Karte, sodass sie die vorhandenen Dateien ersetzt; nimm nicht nur die NRO aus den Releases. Passiert es weiter, füge <code>log_level = "warning"</code> und <code>log_file_writer = true</code> zu <code>switch/gears-nx/gears.toml</code> hinzu, wiederhole es und schicke die Dateien aus <code>switch/gears-nx/logs/rex/</code> mit deinem Bericht.</p><p>Etwas anderes? Siehe <a href="#report">Fehler melden</a>.</p>',
     pageReport:
       `<p>Einen Fehler gefunden? Öffne ein Issue auf ${link(ISSUES, 'GitHub')}. Gib bitte an:</p><ul><li>Die installierte ` +
       'Version von gears-nx.</li><li>Ob du im Dock oder im Handheld-Modus spielst.</li><li>Was du kurz vor dem Problem ' +
@@ -1091,6 +1096,7 @@ const TEXTS = {
       'Questa pagina li crea dai file del tuo gioco e li compila per la Switch mentre crea il pacchetto, quindi il primo ' +
       'avvio li carica soltanto.</p><h3>Dove sono le impostazioni?</h3><p>Il gioco scrive ' +
       '<code>switch/gears-nx/gears.toml</code> al primo avvio.</p>' +
+      '<h3>Perché il gioco mostra "Disc Read Error"?</h3><p>Il gioco non è riuscito a leggere uno dei suoi file: manca o è incompleto. Succede quando il gioco è stato messo insieme a mano (solo l\'NRO delle Releases con file presi altrove, o senza la cartella <code>update/</code> della title update 5), o quando lo zip non è stato estratto o copiato per intero sulla scheda SD. Vedi <a href="#troubleshooting">Risoluzione dei problemi</a>.</p>' +
       `<h3>Vuoi fare un port da Xbox 360 a Nintendo Switch?</h3><p>Usa ${link(PROMPT_PORT, 'questo prompt')}.</p><h3>Hai già un port da Xbox 360 a Nintendo Switch e vuoi migliorarne le prestazioni?</h3><p>Usa ${link(PROMPT_REBASE, "quest'altro prompt")}.</p>`,
     pageTrouble:
       '<h3>La pagina non accetta il mio disco</h3><p>Serve il disco Xbox 360 completo: un <code>.iso</code> o l\'intera ' +
@@ -1099,7 +1105,7 @@ const TEXTS = {
       'pacchetto <code>LIVE</code>, o la cartella con <code>default.xexp</code>.</p><h3>Il download si interrompe</h3>' +
       '<p>Tieni aperta la pagina e acceso il computer finché non finisce, e controlla che ci sia spazio libero per lo zip.</p>' +
       '<h3>Il gioco non si avvia</h3><p>Controlla che <code>switch/gears-nx/</code> sia nella radice della scheda SD e che ' +
-      'il forwarder usi l\'Address Space <strong>39-bit</strong>.</p><p>Altro? Vedi <a href="#report">Segnala un bug</a>.</p>',
+      'il forwarder usi l\'Address Space <strong>39-bit</strong>.</p><h3>"Disc Read Error" durante il caricamento</h3><p>Un file del gioco manca o è danneggiato. Crea di nuovo <code>gears-nx.zip</code> in questa pagina con il tuo disco e la title update 5, ed estrailo per intero nella radice della scheda SD lasciando che sostituisca i file presenti; non usare solo l\'NRO delle Releases. Se continua, aggiungi <code>log_level = "warning"</code> e <code>log_file_writer = true</code> a <code>switch/gears-nx/gears.toml</code>, ripetilo e invia i file di <code>switch/gears-nx/logs/rex/</code> con la tua segnalazione.</p><p>Altro? Vedi <a href="#report">Segnala un bug</a>.</p>',
     pageReport:
       `<p>Hai trovato un bug? Apri una segnalazione su ${link(ISSUES, 'GitHub')}. Indica:</p><ul><li>La versione di ` +
       'gears-nx installata.</li><li>Se giochi sul dock o in modalità portatile.</li><li>Cosa stavi facendo poco prima del ' +
@@ -1267,6 +1273,7 @@ const TEXTS = {
       '<h3>셰이더가 무엇인가요?</h3><p>GPU를 위한 작은 프로그램입니다. 이 페이지는 내 게임 파일로 셰이더를 만들고 패키지를 만드는 ' +
       '동안 Switch용으로 컴파일하므로, 첫 실행 때는 불러오기만 합니다.</p>' +
       '<h3>설정은 어디에 있나요?</h3><p>게임이 첫 실행 때 <code>switch/gears-nx/gears.toml</code>을 만듭니다.</p>' +
+      '<h3>게임에 "Disc Read Error"가 표시되는 이유는?</h3><p>게임이 자기 파일 중 하나를 읽지 못했습니다. 파일이 없거나 불완전합니다. 게임을 직접 조립했을 때(Releases의 NRO만 다른 곳의 파일과 함께 쓰거나, 타이틀 업데이트 5의 <code>update/</code> 폴더 없이), 또는 zip을 SD 카드에 완전히 압축 해제하거나 복사하지 않았을 때 생깁니다. <a href="#troubleshooting">문제 해결</a>을 보세요.</p>' +
       `<h3>Xbox 360 게임을 Nintendo Switch로 포팅하고 싶으신가요?</h3><p>${link(PROMPT_PORT, '이 프롬프트')}를 사용하세요.</p>` +
       `<h3>이미 만든 Xbox 360 → Nintendo Switch 포트가 있고 성능을 개선하고 싶으신가요?</h3><p>${link(PROMPT_REBASE, '이 다른 프롬프트')}를 사용하세요.</p>`,
     pageTrouble:
@@ -1276,7 +1283,7 @@ const TEXTS = {
       '또는 <code>default.xexp</code>가 있는 폴더.</p><h3>다운로드가 멈춰요</h3><p>끝날 때까지 페이지를 열어 두고 컴퓨터가 ' +
       '절전 모드로 들어가지 않게 하세요. zip을 위한 여유 공간이 충분한지도 확인하세요.</p>' +
       '<h3>게임이 시작되지 않아요</h3><p><code>switch/gears-nx/</code>가 SD 카드의 루트에 있는지, 바로가기의 ' +
-      '<strong>주소 공간</strong>이 <strong>39-bit</strong>인지 확인하세요.</p><p>다른 문제가 있나요? ' +
+      '<strong>주소 공간</strong>이 <strong>39-bit</strong>인지 확인하세요.</p><h3>로딩 중 "Disc Read Error"</h3><p>게임 파일이 없거나 손상되었습니다. 이 페이지에서 디스크와 타이틀 업데이트 5로 <code>gears-nx.zip</code>을 다시 만들고, SD 카드의 루트에 전부 압축 해제해 기존 파일을 덮어쓰세요. Releases의 NRO만 쓰지 마세요. 계속되면 <code>switch/gears-nx/gears.toml</code>에 <code>log_level = "warning"</code>와 <code>log_file_writer = true</code>를 추가하고 다시 재현한 뒤 <code>switch/gears-nx/logs/rex/</code>의 파일을 보고와 함께 보내세요.</p><p>다른 문제가 있나요? ' +
       '<a href="#report">버그 신고</a>를 보세요.</p>',
     pageReport:
       `<p>버그를 찾았나요? ${link(ISSUES, 'GitHub')}에 이슈를 열어 주세요. 다음 내용을 포함해 주세요:</p><ul><li>설치한 ` +
@@ -1438,6 +1445,7 @@ const TEXTS = {
       '<h3>如何更新？</h3><p>在本頁面製作 <code>gears-nx-update.zip</code>，然後把其中的兩個檔案複製到 SD 卡的 <code>switch/gears-nx/</code>，取代舊的檔案。其中包含新的程式和它的 <code>gears.toml</code>（設定會回到預設值）；主機上已有的著色器和存檔保持不變。</p><h3>什麼是著色器？</h3><p>給 GPU 用的小程式。本頁面從你自己的遊戲檔案製作著色器，' +
       '並在製作套件時為 Switch 編譯，所以第一次啟動時只需載入。</p>' +
       '<h3>設定在哪裡？</h3><p>遊戲第一次啟動時會寫入 <code>switch/gears-nx/gears.toml</code>。</p>' +
+      '<h3>為什麼遊戲顯示「Disc Read Error」？</h3><p>遊戲無法讀取它的某個檔案：檔案不見了或不完整。這會發生在手動組合遊戲時（只用 Releases 的 NRO 搭配其他來源的檔案，或缺少遊戲更新 5 的 <code>update/</code> 資料夾），或 zip 沒有完整解壓縮或複製到 SD 卡時。請看<a href="#troubleshooting">疑難排解</a>。</p>' +
       `<h3>想把 Xbox 360 遊戲移植到 Nintendo Switch 嗎？</h3><p>使用${link(PROMPT_PORT, '這個提示詞')}。</p>` +
       `<h3>已經有 Xbox 360 移植到 Nintendo Switch 的作品，並想提升它的效能嗎？</h3><p>使用${link(PROMPT_REBASE, '另一個提示詞')}。</p>`,
     pageTrouble:
@@ -1445,7 +1453,7 @@ const TEXTS = {
       '頁面會指出缺少什麼。</p><h3>頁面不接受我的更新</h3><p>必須是同一款遊戲的遊戲更新 5：它的 <code>LIVE</code> 套件，' +
       '或含有 <code>default.xexp</code> 的資料夾。</p><h3>下載中斷</h3><p>完成前請保持頁面開啟、電腦不要休眠，' +
       '並確認有足夠空間存放 zip。</p><h3>遊戲無法啟動</h3><p>確認 <code>switch/gears-nx/</code> 位於 SD 卡的根目錄，' +
-      '且前導程式的<strong>地址空間</strong>為 <strong>39位</strong>。</p><p>其他問題？請看<a href="#report">回報錯誤</a>。</p>',
+      '且前導程式的<strong>地址空間</strong>為 <strong>39位</strong>。</p><h3>載入時出現「Disc Read Error」</h3><p>遊戲的某個檔案不見了或已損壞。請在本頁用你的光碟和遊戲更新 5 重新製作 <code>gears-nx.zip</code>，並把它完整解壓縮到 SD 卡的根目錄，取代原有的檔案；不要只用 Releases 的 NRO。如果仍然發生，請在 <code>switch/gears-nx/gears.toml</code> 加入 <code>log_level = "warning"</code> 和 <code>log_file_writer = true</code>，重現一次，再把 <code>switch/gears-nx/logs/rex/</code> 的檔案附在回報中寄出。</p><p>其他問題？請看<a href="#report">回報錯誤</a>。</p>',
     pageReport:
       `<p>發現錯誤了嗎？請在 ${link(ISSUES, 'GitHub')} 開一個 issue，並附上：</p><ul><li>你安裝的 gears-nx 版本。</li>` +
       '<li>你是在底座模式還是手提模式遊玩。</li><li>問題發生前你正在做什麼，以及是否會再次發生。</li>' +
